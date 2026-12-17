@@ -16,14 +16,6 @@ public sealed record ClickPoint([property: JsonRequired] int X, [property: JsonR
 
 internal readonly record struct WorkArea(int Left, int Top, int Right, int Bottom)
 {
-    public (int X, int Y) Badge(int x, int y, int width, int height, int gap)
-    {
-        int left = x + gap + width <= Right ? x + gap : x - gap - width;
-        int top = y + gap + height <= Bottom ? y + gap : y - gap - height;
-        return (Math.Clamp(left, Left, Math.Max(Left, Right - width)),
-                Math.Clamp(top, Top, Math.Max(Top, Bottom - height)));
-    }
-
     public (int X, int Y) Center(int width, int height) =>
         (Left + (Right - Left - width) / 2, Top + (Bottom - Top - height) / 2);
 }

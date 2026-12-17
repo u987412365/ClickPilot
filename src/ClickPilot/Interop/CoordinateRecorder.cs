@@ -37,28 +37,6 @@ internal sealed class CoordinateRecorder(Action<ClickPoint> append) : IDisposabl
         return (point.X, point.Y);
     }
 
-    [DllImport("user32.dll")] private static extern nint GetWindowLongPtrW(nint hwnd, int index);
-    [DllImport("user32.dll", SetLastError = true)] private static extern nint SetWindowLongPtrW(nint hwnd, int index, nint value);
-    [DllImport("user32.dll")] private static extern uint GetDpiForWindow(nint hwnd);
-
-    public static void MakeTransparent(nint hwnd)
-    {
-        const int extendedStyle = -20;
-        // WS_EX_TRANSPARENT, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW
-        var style = GetWindowLongPtrW(hwnd, extendedStyle);
-        if (SetWindowLongPtrW(hwnd, extendedStyle, style | 0x080000A0) == 0 && Marshal.GetLastPInvokeError() != 0)
-            throw new InvalidOperationException("기록 표시를 초기화할 수 없습니다.");
-    }
-
-    public static void Follow(nint hwnd, int x, int y)
-    {
-        if (!GetWindowRect(hwnd, out var bounds)) throw new InvalidOperationException("기록 표시 크기 확인 실패");
-        var (left, top) = MonitorArea(x, y).Badge(x, y, bounds.Right - bounds.Left,
-            bounds.Bottom - bounds.Top, (int)Math.Max(18u, GetDpiForWindow(hwnd) / 5));
-        if (!SetWindowPos(hwnd, -1, left, top, 0, 0, 0x11))
-            throw new InvalidOperationException("기록 표시 위치 변경 실패");
-    }
-
     public static WorkArea CursorMonitor()
     {
         var (x, y) = Cursor();

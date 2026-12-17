@@ -25,6 +25,7 @@ try {
         Start-Sleep -Milliseconds 200
     }
     if (!(Test-Path "$data/presets.json")) { throw '자동 저장 시작 실패' }
+    if ($env:RUNNER_ENVIRONMENT -eq "github-hosted") { & "$PSScriptRoot/Verify-Recording.ps1" -App $first }
     Copy-Item -LiteralPath $Executable -Destination $stage
     $hash = (Get-FileHash $stage).Hash
     $helper = Start-Process -FilePath $stage -WorkingDirectory $root -PassThru -ArgumentList @('--apply-update',$key,$first.Id,$hash)

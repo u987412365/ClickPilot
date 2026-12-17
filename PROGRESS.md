@@ -27,9 +27,15 @@ dotnet --info
 | 전역 키와 입력 | [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에서 등록 결과와 실행 가능 여부를 관리합니다. [HotkeyRegistry.cs](src/ClickPilot/Interop/HotkeyRegistry.cs)와 [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)가 Win32를 호출합니다. 창에서 WM_HOTKEY를 수신하고 닫기 전에 실행 종료와 저장을 기다립니다. |
 | 위치와 옵션 | [WindowPlacement.cs](src/ClickPilot/Interop/WindowPlacement.cs)가 화면 밖 창 위치를 보정합니다. 기존 형식 버전 1에 일반 단축키, 시작 대기(기본 3초), 프리셋별 커서 고정을 추가했습니다. 실행 상태는 저장하지 않습니다. |
 
+## v0.5.0 구현
+
+- [SettingsWindow.xaml](src/ClickPilot/Views/SettingsWindow.xaml)은 메인 창과 같은 ViewModel을 사용합니다. 창이 열려 있는 동안 일반 전역 키를 차단하고 저장 및 업데이트 상태를 표시합니다.
+- [RingCursor.cs](src/ClickPilot/Models/RingCursor.cs)가 중심점과 투명한 내부가 있는 원을 만듭니다. [RecordingCursor.cs](src/ClickPilot/Interop/RecordingCursor.cs)는 같은 EXE에서 실행되는 보조 프로세스로 Windows 표준 커서를 일시 변경하고 기록 종료 신호 또는 부모 종료 시 시스템 구성표를 다시 불러옵니다. 두 프로세스를 함께 강제 종료하면 수동 복원이 필요할 수 있습니다.
+- Debian 13, .NET 10.0.405에서 Debug·Release 교차 빌드와 테스트 54건이 통과했습니다. [Verify-Recording.ps1](tests/Verify-Recording.ps1)은 GitHub 호스팅 Windows 러너에서만 실행합니다.
+
 ## v0.4.0 구현
 
-- [RecordingBadge.xaml](src/ClickPilot/Views/RecordingBadge.xaml)과 CoordinateRecorder가 기록 중 커서 옆에 클릭 통과 표시를 띄웁니다. 좌표 편집 창과 설정 메뉴도 정리했습니다.
+- v0.4.0에서 사용한 커서 옆 배지는 v0.5.0에서 제거했습니다. 좌표 편집 창과 설정 메뉴도 정리했습니다.
 - [MainViewModel.Presets.cs](src/ClickPilot/ViewModels/MainViewModel.Presets.cs)는 복제·정렬·삭제와 선택을 담당합니다. 전환 전 저장에 실패하면 기존 선택을 유지합니다.
 - [ReleaseClient.cs](src/ClickPilot/Services/ReleaseClient.cs)는 지정 저장소의 정식 릴리스, 다운로드 주소, 크기와 GitHub SHA-256을 검증합니다. [UpdateInstaller.cs](src/ClickPilot/Services/UpdateInstaller.cs)는 기존 프로세스 종료와 새 앱 준비 신호를 확인하고 실패 시 원본 복구를 시도합니다. 별도 서명 검증은 없으며 GitHub 계정과 HTTPS를 신뢰합니다.
 - [Verify-Update.ps1](tests/Verify-Update.ps1)은 Windows 러너에서 배포 EXE를 격리한 뒤 동일 버전으로 교체를 시험합니다. 실제 후속 버전으로의 업데이트, 취소 및 장애 복구는 별도 Windows 대화형 검증이 필요합니다.
@@ -90,7 +96,7 @@ dotnet publish src/ClickPilot -c Release -r win-x64 -p:EnableWindowsTargeting=tr
 1. **Windows 대화형 동작은 미확인입니다.** GitHub Windows 러너에서는 빌드와 자동 테스트만 실행했습니다. Windows 10·11 x64에서 [README.md](README.md)의 빌드와 테스트를 다시 실행하고 격리한 LOCALAPPDATA와 전용 테스트 창을 사용하세요. 다른 앱에서 F3 또는 Ctrl+F12를 먼저 등록해 시작 차단을 확인하고, F6 충돌 시 자동 숨김 방지와 종료 후 키 재등록도 확인합니다.
 2. 실제 단일·더블·트리플 입력 수, 버튼 종류, 백그라운드 단축키, 긴 간격·시작 대기 중 긴급 정지, 일시정지 중 입력 0건, 커서와 버튼 해제, 숨김·복원, 설정 변경 직후 종료·재실행을 확인합니다. 특히 Ctrl+F12는 Windows 디버거 예약 키와 충돌할 수 있습니다. 단일 EXE의 .NET 미설치 PC 실행, 혼합 DPI에서의 화면 배치도 미확인입니다.
 3. 실제 Windows에서 F4 기록 창을 이동한 뒤 닫고 다른 모니터에서 다시 열어 작업 영역 중앙 배치, 커서 유지, 자체 창 조작 제외, 종료 후 감시 해제를 확인합니다. 음수 원점과 100·125·150·200% 혼합 DPI, 화면 밖 좌표 차단과 편집·미리보기도 확인합니다.
-4. 프리셋 전환·복제·재시작, 커서 옆 표시의 클릭 통과, 새 버전 감지와 복구를 대화형 환경에서 확인합니다. 이후 프리셋 가져오기·내보내기, 미니 모드와 트레이를 검토합니다.
+4. 프리셋 전환·복제·재시작, 원형 커서의 배율별 표시와 메인 앱 강제 종료 후 복원, 새 버전 감지와 복구를 대화형 환경에서 확인합니다. 이후 프리셋 가져오기·내보내기, 미니 모드와 트레이를 검토합니다.
 
 ## 이전 Windows 검증 기록 · v0.1.1
 

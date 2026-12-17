@@ -84,13 +84,4 @@ public sealed class PresetTests
         vm.SetRecording(true);
         Assert.Throws<InvalidOperationException>(() => vm.ChangePreset("new", "A"));
     }
-
-    [Theory]
-    [InlineData(-1890, 0, -1870, 20)]
-    [InlineData(-10, 1030, -120, 980)]
-    [InlineData(-500, 500, -480, 520)]
-    public void RecordingMarkerStaysInsideWorkArea(int x, int y, int left, int top)
-    {
-        Assert.Equal((left, top), new WorkArea(-1920, 0, 0, 1040).Badge(x, y, 90, 30, 20));
-    }
 }

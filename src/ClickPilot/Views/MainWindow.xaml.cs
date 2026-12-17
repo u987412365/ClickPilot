@@ -42,7 +42,6 @@ public partial class MainWindow : Window
         {
             if (active)
             {
-                SettingsButton.IsChecked = false;
                 progress.Start();
             }
             else progress.Stop();
@@ -66,7 +65,6 @@ public partial class MainWindow : Window
             model.Attach(keys, new MouseInput());
             save.Start();
             PresetPicker.SelectionChanged += SelectPreset;
-            UpdateButton.Content = $"업데이트 확인   ·   v{ReleaseClient.Current.ToString(3)}";
             TrackPosition();
             LocationChanged += OnLocationChanged;
             if (settings.CheckUpdates && !store.Blocked) _ = CheckUpdateAsync(false);
@@ -76,37 +74,50 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void CheckUpdate(object sender, RoutedEventArgs e)
+    private SettingsWindow? settingsDialog;
+    private string updateLabel = "업데이트 확인";
+
+    private void OpenSettings(object sender, RoutedEventArgs e)
     {
-        SettingsButton.IsChecked = false;
-        await CheckUpdateAsync(true);
+        if (!model.CanConfigure || closing) return;
+        model.SetEditing(true);
+        try
+        {
+            settingsDialog = new SettingsWindow(model) { Owner = this };
+            settingsDialog.SetUpdateState(checking, updateLabel);
+            settingsDialog.UpdateRequested += async () => await CheckUpdateAsync(true);
+            settingsDialog.ShowDialog();
+        }
+        finally
+        {
+            settingsDialog = null;
+            model.SetEditing(false);
+        }
     }
 
     private async Task CheckUpdateAsync(bool manual)
     {
         if (checking || closing) return;
         checking = true;
-        UpdateButton.IsEnabled = false;
-        UpdateButton.Content = "업데이트 확인 중…";
-        string label = $"업데이트 확인   ·   v{ReleaseClient.Current.ToString(3)}";
+        settingsDialog?.SetUpdateState(true, updateLabel);
+        string label = "업데이트 확인";
         try
         {
             var release = await Task.Run(() => ReleaseClient.LatestAsync(lifetime.Token));
             if (closing || !model.CheckUpdates && !manual) return;
             if (release.Version <= ReleaseClient.Current)
             {
-                label = $"최신 버전   ·   v{ReleaseClient.Current.ToString(3)}";
-                if (manual && model.CanConfigure) ShowUpdateMessage(label);
+                label = "최신 버전입니다";
                 return;
             }
-            label = $"새 버전   ·   v{release.Version} 설치";
-            if (!model.CanConfigure || !IsVisible || WindowState == WindowState.Minimized) return;
-            SettingsButton.IsChecked = false;
+            label = $"v{release.Version} 설치";
+            if ((settingsDialog == null && !model.CanConfigure) || !IsVisible || WindowState == WindowState.Minimized) return;
             model.SetEditing(true);
             try
             {
-                if (new UpdateWindow(release, save) { Owner = this }.ShowDialog() == true)
+                if (new UpdateWindow(release, save) { Owner = (Window?)settingsDialog ?? this }.ShowDialog() == true)
                 {
+                    settingsDialog?.Close();
                     closing = readyToClose = true;
                     LocationChanged -= OnLocationChanged;
                     save.Stop();
@@ -114,27 +125,20 @@ public partial class MainWindow : Window
                     Close();
                 }
             }
-            finally { if (!closing) model.SetEditing(false); }
+            finally { if (!closing && settingsDialog == null) model.SetEditing(false); }
         }
         catch (Exception)
         {
-            label = "업데이트 확인 실패 · 다시 시도";
-            if (!closing && manual && model.CanConfigure)
-                ShowUpdateMessage("공식 릴리스 정보를 확인할 수 없습니다. 잠시 후 다시 시도하세요.");
+            label = "확인 실패 · 다시 시도";
+            if (!closing && manual && settingsDialog != null)
+                MessageBox.Show(settingsDialog, "공식 릴리스 정보를 확인할 수 없습니다. 잠시 후 다시 시도하세요.");
         }
         finally
         {
             checking = false;
-            UpdateButton.Content = label;
-            UpdateButton.IsEnabled = true;
+            updateLabel = label;
+            settingsDialog?.SetUpdateState(false, label);
         }
-    }
-
-    private void ShowUpdateMessage(string message)
-    {
-        model.SetEditing(true);
-        try { MessageBox.Show(this, message, "업데이트 확인"); }
-        finally { model.SetEditing(false); }
     }
 
     private void SelectPreset(object sender, SelectionChangedEventArgs e)
@@ -175,7 +179,6 @@ public partial class MainWindow : Window
         try
         {
             var area = CoordinateRecorder.CursorMonitor();
-            SettingsButton.IsChecked = false;
             recorder = new RecorderWindow(model, area);
             recorder.Closed += (_, _) => recorder = null;
             recorder.Begin();
@@ -204,7 +207,6 @@ public partial class MainWindow : Window
         if (closing) return;
         if (!visible)
         {
-            SettingsButton.IsChecked = false;
             Hide();
             return;
         }

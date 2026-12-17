@@ -25,54 +25,8 @@
                                 </Style>
                             </ToggleButton.Style>
                         </ToggleButton>
-                        <ToggleButton x:Name="SettingsButton" Content="&#xE713;" Style="{StaticResource TitleButton}"
-                                      IsEnabled="{Binding CanConfigure}" ToolTip="클릭 및 단축키 설정" AutomationProperties.Name="클릭 및 단축키 설정"/>
-                        <Popup PlacementTarget="{Binding ElementName=SettingsButton}" Placement="Bottom" HorizontalOffset="-254" VerticalOffset="4" StaysOpen="False"
-                               IsOpen="{Binding IsChecked, ElementName=SettingsButton, Mode=TwoWay}" AllowsTransparency="True">
-                            <Border Style="{StaticResource Panel}" Width="286" TextElement.Foreground="{StaticResource Ink}">
-                                <StackPanel>
-                                    <TextBlock Text="클릭 및 단축키 설정" Style="{StaticResource Heading}"/>
-                                    <DockPanel Margin="0,12">
-                                        <TextBlock Text="시작 대기" VerticalAlignment="Center" Width="144"/>
-                                        <ContentControl Content="{Binding Countdown}" Height="28"/>
-                                    </DockPanel>
-                                    <CheckBox Content="클릭 중 커서 고정" IsChecked="{Binding LockCursor}"/>
-                                    <Border Style="{StaticResource Rule}" Margin="0,12"/>
-                                    <StackPanel>
-                                        <StackPanel.Resources>
-                                            <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                                                <Setter Property="ItemsSource" Value="{Binding FunctionKeys}"/>
-                                                <Setter Property="Height" Value="28"/>
-                                                <Setter Property="Margin" Value="0,3"/>
-                                                <Setter Property="ItemStringFormat" Value="F{0}"/>
-                                            </Style>
-                                        </StackPanel.Resources>
-                                        <DockPanel>
-                                            <TextBlock Width="144" VerticalAlignment="Center" Text="시작·중지"/>
-                                            <ComboBox SelectedItem="{Binding ToggleKey}" AutomationProperties.Name="시작·중지 키"/>
-                                        </DockPanel>
-                                        <DockPanel>
-                                            <TextBlock Width="144" VerticalAlignment="Center" Text="좌표 기록"/>
-                                            <ComboBox SelectedItem="{Binding RecordKey}" AutomationProperties.Name="좌표 기록 키"/>
-                                        </DockPanel>
-                                        <DockPanel>
-                                            <TextBlock Width="144" VerticalAlignment="Center" Text="일시정지·재개"/>
-                                            <ComboBox SelectedItem="{Binding PauseKey}" AutomationProperties.Name="일시정지·재개 키"/>
-                                        </DockPanel>
-                                        <DockPanel>
-                                            <TextBlock Width="144" VerticalAlignment="Center" Text="창 표시·숨기기"/>
-                                            <ComboBox SelectedItem="{Binding WindowKey}" AutomationProperties.Name="창 표시 키"/>
-                                        </DockPanel>
-                                    </StackPanel>
-                                    <TextBlock Text="{Binding KeyWarning}" Foreground="{StaticResource Error}" TextWrapping="Wrap"/>
-                                    <TextBlock Text="긴급 정지   Ctrl + F12 (고정)" Foreground="{StaticResource Error}" Margin="0,6,0,0"/>
-                                    <Border Style="{StaticResource Rule}" Margin="0,12"/>
-                                    <CheckBox IsChecked="{Binding CheckUpdates}" Content="시작할 때 새 버전 확인"/>
-                                    <Button x:Name="UpdateButton" Height="30" Margin="0,10,0,0" Click="CheckUpdate"
-                                            Content="업데이트 확인" ToolTip="GitHub 최신 정식 버전 확인"/>
-                                </StackPanel>
-                            </Border>
-                        </Popup>
+                        <Button Content="&#xE713;" Style="{StaticResource TitleButton}" Click="OpenSettings" AutomationProperties.AutomationId="OpenSettings"
+                                IsEnabled="{Binding CanConfigure}" ToolTip="설정" AutomationProperties.Name="설정"/>
                         <Border Width="1" Margin="7,7" Background="{StaticResource Edge}"/>
                         <Button Content="&#xE921;" Style="{StaticResource TitleButton}" Click="Minimize" ToolTip="최소화" AutomationProperties.Name="최소화"/>
                         <Button Content="&#xE8BB;" Style="{StaticResource TitleButton}" Click="CloseWindow" ToolTip="닫기" AutomationProperties.Name="닫기"/>

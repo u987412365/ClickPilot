@@ -9,6 +9,11 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args is ["--record-cursor", ..])
+        {
+            Shutdown(Interop.RecordingCursor.Run(e.Args));
+            return;
+        }
         if (e.Args is ["--apply-update", ..])
         {
             try { await Task.Run(() => UpdateInstaller.Apply(e.Args)); }
