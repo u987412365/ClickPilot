@@ -52,6 +52,9 @@ jobs:
           $hash = (Get-FileHash $files[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           "version=$version" >> $env:GITHUB_OUTPUT
           "sha256=$hash" >> $env:GITHUB_OUTPUT
+      - name: 격리된 폴더에서 단일 EXE 실행 및 업데이트 교체 검증
+        shell: pwsh
+        run: ./tests/Verify-Update.ps1 -Executable ./artifacts/publish/ClickPilot.exe
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: ClickPilot-win-x64

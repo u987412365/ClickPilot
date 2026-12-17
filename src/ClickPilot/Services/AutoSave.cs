@@ -5,11 +5,11 @@ using ClickPilot.ViewModels;
 namespace ClickPilot.Services;
 
 // UI 스레드에서 불변 사본을 만들고 파일 작업은 한 번에 하나씩 실행한다.
-internal sealed class AutoSave(UserDataStore store, MainViewModel model, ClickPreset initial)
+internal sealed class AutoSave(UserDataStore store, MainViewModel model, AppSettings initial)
 {
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(180) };
-    private ClickPreset preset = initial;
-    private AppSettings settings = new();
+    private PresetFile catalog = store.Catalog;
+    private AppSettings settings = initial;
     private Task<bool>? writing;
     private int revision;
 
@@ -28,7 +28,8 @@ internal sealed class AutoSave(UserDataStore store, MainViewModel model, ClickPr
 
     private void Schedule()
     {
-        preset = model.Capture(preset);
+        if (model.Restoring) return;
+        catalog = model.CaptureCatalog();
         settings = model.CaptureSettings(settings);
         revision++;
         model.SaveStatus = "저장 중…";
@@ -51,8 +52,8 @@ internal sealed class AutoSave(UserDataStore store, MainViewModel model, ClickPr
         {
             var version = revision;
             var options = settings;
-            var current = preset;
-            bool success = await Task.Run(() => store.Save(options, current));
+            var current = catalog;
+            bool success = await Task.Run(() => store.SaveAll(options, current));
             if (version != revision) continue;
             model.SaveStatus = store.Blocked ? "설정 파일 확인 필요"
                 : !success ? "자동 저장 실패"

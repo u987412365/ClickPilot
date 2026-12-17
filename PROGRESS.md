@@ -22,10 +22,17 @@ dotnet --info
 | 앱 시작과 종료 | [App.xaml.cs](src/ClickPilot/App.xaml.cs)에서 데이터를 읽고 [MainWindow.xaml.cs](src/ClickPilot/Views/MainWindow.xaml.cs)에서 창 위치와 종료 전 저장을 처리합니다. |
 | 메인 화면 | [MainWindow.xaml](src/ClickPilot/Views/MainWindow.xaml)과 [Theme.xaml](src/ClickPilot/Resources/Theme.xaml)에 420×560 DIP 다크 테마를 구현했습니다. 시작·중지 버튼과 톱니바퀴 설정을 연결했습니다. 기록·목록 편집은 클릭 실행 중 비활성화됩니다. |
 | 입력과 계산 | [MainViewModel.cs](src/ClickPilot/ViewModels/MainViewModel.cs), [NumberField.cs](src/ClickPilot/ViewModels/NumberField.cs), [ClickInterval.cs](src/ClickPilot/Models/ClickInterval.cs)에서 선택 상태, 숫자 검증, 예상 CPS를 처리합니다. |
-| 저장과 복구 | [UserData.cs](src/ClickPilot/Models/UserData.cs)는 형식 버전 1과 기본 프리셋 하나를 지원합니다. [AutoSave.cs](src/ClickPilot/Services/AutoSave.cs)는 180ms 동안 변경을 모으고 쓰기 순서를 보장합니다. [UserDataStore.cs](src/ClickPilot/Services/UserDataStore.cs)와 [JsonStore.cs](src/ClickPilot/Services/JsonStore.cs)가 파일별 교체와 백업 복구를 담당합니다. |
+| 저장과 복구 | [UserData.cs](src/ClickPilot/Models/UserData.cs)는 설정 형식 1과 프리셋 형식 1·2를 읽습니다. 프리셋은 버전 2로 저장합니다. [AutoSave.cs](src/ClickPilot/Services/AutoSave.cs)는 180ms 동안 변경을 모으고 쓰기 순서를 보장합니다. [UserDataStore.cs](src/ClickPilot/Services/UserDataStore.cs)와 [JsonStore.cs](src/ClickPilot/Services/JsonStore.cs)가 파일별 교체와 백업 복구를 담당합니다. |
 | 실행과 표시 | [ClickEngine.cs](src/ClickPilot/Services/ClickEngine.cs)가 Stopwatch와 취소 가능한 대기로 묶음 단위 반복을 처리합니다. [MainViewModel.Execution.cs](src/ClickPilot/ViewModels/MainViewModel.Execution.cs)가 시작 검증, 진행 표시, 숨김·복원, 정지를 담당합니다. |
 | 전역 키와 입력 | [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에서 등록 결과와 실행 가능 여부를 관리합니다. [HotkeyRegistry.cs](src/ClickPilot/Interop/HotkeyRegistry.cs)와 [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)가 Win32를 호출합니다. 창에서 WM_HOTKEY를 수신하고 닫기 전에 실행 종료와 저장을 기다립니다. |
 | 위치와 옵션 | [WindowPlacement.cs](src/ClickPilot/Interop/WindowPlacement.cs)가 화면 밖 창 위치를 보정합니다. 기존 형식 버전 1에 일반 단축키, 시작 대기(기본 3초), 프리셋별 커서 고정을 추가했습니다. 실행 상태는 저장하지 않습니다. |
+
+## v0.4.0 구현
+
+- [RecordingBadge.xaml](src/ClickPilot/Views/RecordingBadge.xaml)과 CoordinateRecorder가 기록 중 커서 옆에 클릭 통과 표시를 띄웁니다. 좌표 편집 창과 설정 메뉴도 정리했습니다.
+- [MainViewModel.Presets.cs](src/ClickPilot/ViewModels/MainViewModel.Presets.cs)는 복제·정렬·삭제와 선택을 담당합니다. 전환 전 저장에 실패하면 기존 선택을 유지합니다.
+- [ReleaseClient.cs](src/ClickPilot/Services/ReleaseClient.cs)는 지정 저장소의 정식 릴리스, 다운로드 주소, 크기와 GitHub SHA-256을 검증합니다. [UpdateInstaller.cs](src/ClickPilot/Services/UpdateInstaller.cs)는 기존 프로세스 종료와 새 앱 준비 신호를 확인하고 실패 시 원본 복구를 시도합니다. 별도 서명 검증은 없으며 GitHub 계정과 HTTPS를 신뢰합니다.
+- [Verify-Update.ps1](tests/Verify-Update.ps1)은 Windows 러너에서 배포 EXE를 격리한 뒤 동일 버전으로 교체를 시험합니다. 실제 후속 버전으로의 업데이트, 취소 및 장애 복구는 별도 Windows 대화형 검증이 필요합니다.
 
 ## 이후 릴리스 운영
 
@@ -36,7 +43,7 @@ dotnet --info
 ### 워크플로 검증 결과
 
 - [main 검증 실행](https://github.com/u987412365/ClickPilot/actions/runs/50041389433)에서 Windows Debug·Release 빌드 경고·오류 0건, 테스트 32건 통과를 확인했습니다. 임시 초안에 `ClickPilot.exe` 한 개(140,284,946바이트)를 업로드해 SHA-256 일치를 확인하고 초안을 삭제했습니다. 검증용 파일은 기존 공개 자산과 별개입니다.
-- 공개 모드의 버전 검사, 중복 방지, 해시 불일치 및 대상 커밋 변경 처리는 로컬 모의 응답으로 검증했습니다. 새 워크플로에서 실제 Latest 전환은 아직 실행하지 않았습니다. 기존 v0.3.0을 유지하고 일회성 원격 브랜치 `release/windows-v0.3.0`을 삭제했습니다.
+- 공개 모드의 버전 검사, 중복 방지, 해시 불일치 및 대상 커밋 변경 처리는 로컬 모의 응답으로 검증했습니다. 기존 v0.3.0을 유지하고 일회성 원격 브랜치 `release/windows-v0.3.0`을 삭제했습니다.
 
 ## v0.3.0 배포 확인
 
@@ -77,7 +84,7 @@ dotnet publish src/ClickPilot -c Release -r win-x64 -p:EnableWindowsTargeting=tr
 1. **Windows 대화형 동작은 미확인입니다.** GitHub Windows 러너에서는 빌드와 자동 테스트만 실행했습니다. Windows 10·11 x64에서 [README.md](README.md)의 빌드와 테스트를 다시 실행하고 격리한 LOCALAPPDATA와 전용 테스트 창을 사용하세요. 다른 앱에서 F3 또는 Ctrl+F12를 먼저 등록해 시작 차단을 확인하고, F6 충돌 시 자동 숨김 방지와 종료 후 키 재등록도 확인합니다.
 2. 실제 단일·더블·트리플 입력 수, 버튼 종류, 백그라운드 단축키, 긴 간격·시작 대기 중 긴급 정지, 일시정지 중 입력 0건, 커서와 버튼 해제, 숨김·복원, 설정 변경 직후 종료·재실행을 확인합니다. 특히 Ctrl+F12는 Windows 디버거 예약 키와 충돌할 수 있습니다. 단일 EXE의 .NET 미설치 PC 실행, 혼합 DPI에서의 화면 배치도 미확인입니다.
 3. 실제 Windows에서 F4 기록 창을 이동한 뒤 닫고 다른 모니터에서 다시 열어 작업 영역 중앙 배치, 커서 유지, 자체 창 조작 제외, 종료 후 감시 해제를 확인합니다. 음수 원점과 100·125·150·200% 혼합 DPI, 화면 밖 좌표 차단과 편집·미리보기도 확인합니다.
-4. 다음 개발 단계는 프리셋 관리·환경설정 확장 → 업데이트 검증·복구 → v1.0.0 정식 배포입니다.
+4. 프리셋 전환·복제·재시작, 커서 옆 표시의 클릭 통과, 새 버전 감지와 복구를 대화형 환경에서 확인합니다. 이후 프리셋 가져오기·내보내기, 미니 모드와 트레이를 검토합니다.
 
 ## 이전 Windows 검증 기록 · v0.1.1
 

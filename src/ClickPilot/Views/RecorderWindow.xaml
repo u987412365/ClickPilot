@@ -2,7 +2,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="좌표 기록" Width="520" Height="85"
     WindowStyle="None" ResizeMode="NoResize" Background="Transparent" AllowsTransparency="True"
     ShowActivated="False" Topmost="True" FontFamily="Segoe UI, Malgun Gothic" Foreground="{StaticResource Ink}">
-    <Border Style="{StaticResource Panel}" Padding="10,2,8,8">
+    <Border Style="{StaticResource Panel}" Padding="10,2,8,8" BorderBrush="#DD5669">
         <DockPanel>
             <DockPanel DockPanel.Dock="Top" Height="33" Margin="0,0,0,6">
                 <Button DockPanel.Dock="Right" Style="{StaticResource TitleButton}" Content="&#xE8BB;" Click="End" ToolTip="기록 종료"/>
@@ -16,9 +16,10 @@
                 </StackPanel>
             </DockPanel>
             <DockPanel>
-                <Button DockPanel.Dock="Right" Width="123" Background="{StaticResource Accent}" Click="End"
-                        Content="{Binding RecordKey}"
-                        ContentStringFormat="기록 종료   F{0}"/>
+                <Button DockPanel.Dock="Right" Width="123" Background="#B62E47" Click="End"
+                        ToolTip="기록을 종료하고 좌표를 저장합니다.">
+                    <TextBlock Text="{Binding RecordKey, StringFormat='■  기록 종료   F{0}'}" FontWeight="SemiBold"/>
+                </Button>
                 <Button x:Name="UndoButton" DockPanel.Dock="Right" Width="34" Content="↶" FontSize="18" Margin="4,0,10,0"
                         ToolTip="마지막 등록 취소" Click="Undo"/>
                 <TextBlock DockPanel.Dock="Right" Text="{Binding PointCount}" VerticalAlignment="Center" Margin="10,0"/>

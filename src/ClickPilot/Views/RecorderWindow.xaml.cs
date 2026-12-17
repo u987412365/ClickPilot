@@ -12,9 +12,10 @@ public partial class RecorderWindow : Window
 {
     private readonly MainViewModel model;
     private readonly CoordinateRecorder recorder;
-    private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(40) };
+    private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(20) };
     private readonly int initialCount;
     private readonly WorkArea area;
+    private readonly RecordingBadge badge = new();
 
     internal RecorderWindow(MainViewModel model, WorkArea area)
     {
@@ -31,6 +32,9 @@ public partial class RecorderWindow : Window
     {
         Show();
         CoordinateRecorder.Center(new WindowInteropHelper(this).Handle, area);
+        badge.Owner = this;
+        badge.Show();
+        UpdatePosition();
         recorder.Start();
         model.SetRecording(true);
         timer.Start();
@@ -43,12 +47,18 @@ public partial class RecorderWindow : Window
         UndoButton.IsEnabled = true;
     }
 
+    private void UpdatePosition()
+    {
+        var (x, y) = CoordinateRecorder.Cursor();
+        badge.Follow(x, y);
+        Position.Text = $"X   {x}       Y   {y}";
+    }
+
     private void Tick(object? sender, EventArgs e)
     {
         try
         {
-            var (x, y) = CoordinateRecorder.Cursor();
-            Position.Text = $"X   {x}       Y   {y}";
+            UpdatePosition();
         }
         catch (InvalidOperationException ex)
         {
@@ -73,6 +83,7 @@ public partial class RecorderWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         timer.Stop();
+        if (badge.IsVisible) badge.Close();
         timer.Tick -= Tick;
         try { recorder.Dispose(); }
         catch (InvalidOperationException ex) { MessageBox.Show(ex.Message, "좌표 기록 오류"); }

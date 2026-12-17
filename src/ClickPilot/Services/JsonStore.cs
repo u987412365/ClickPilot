@@ -4,7 +4,7 @@ using ClickPilot.Models;
 
 namespace ClickPilot.Services;
 
-internal sealed class JsonStore<T>(string directory, string name, Func<T, bool> validate) where T : class, new()
+internal sealed class JsonStore<T>(string directory, string name, Func<T, bool> validate, int supportedVersion = 1) where T : class, new()
 {
     private readonly string path = Path.Combine(directory, name + ".json");
     private readonly string backup = Path.Combine(directory, name + ".backup.json");
@@ -47,7 +47,7 @@ internal sealed class JsonStore<T>(string directory, string name, Func<T, bool> 
             if (root.ValueKind != JsonValueKind.Object) return null;
             foreach (var property in root.EnumerateObject())
                 if (property.Name.Equals("version", StringComparison.OrdinalIgnoreCase) &&
-                    property.Value.ValueKind == JsonValueKind.Number && property.Value.TryGetInt32(out var version) && version > 1)
+                    property.Value.ValueKind == JsonValueKind.Number && property.Value.TryGetInt32(out var version) && version > supportedVersion)
                     throw new NotSupportedException();
 
             var value = root.Deserialize<T>(Options);

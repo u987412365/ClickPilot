@@ -11,13 +11,14 @@ public sealed record AppSettings
     public int PauseKey { get; init; } = 5;
     public int WindowKey { get; init; } = 6;
     private static bool ValidKey(int key) => key is >= 1 and <= 11;
+    public bool CheckUpdates { get; init; } = true;
     public bool Pinned { get; init; }
     public bool HideOnStart { get; init; } = true;
     public bool ShowOnStop { get; init; } = true;
     public WindowBounds? MainWindow { get; init; }
     public string LastPresetId { get; init; } = "default";
 
-    public bool IsValid() => Version == 1 && LastPresetId == "default" &&
+    public bool IsValid() => Version == 1 && ClickPreset.ValidId(LastPresetId) &&
         CountdownSeconds is >= 0 and <= 60 && ValidKey(RecordKey) && ValidKey(ToggleKey) && ValidKey(PauseKey) && ValidKey(WindowKey) &&
         (MainWindow is null || (Math.Abs(MainWindow.Left) < 1_000_000 && Math.Abs(MainWindow.Top) < 1_000_000 &&
         MainWindow.Width > 0 && MainWindow.Height > 0));
@@ -44,7 +45,11 @@ public sealed record ClickPreset
     public bool LockCursor { get; init; }
     public int PositionMode { get; init; }
 
-    public bool IsValid() => Id == "default" && Name == "기본 프리셋" &&
+    public static bool ValidId(string id) => id == "default" || Guid.TryParseExact(id, "N", out _);
+    public static bool ValidName(string name) => !string.IsNullOrWhiteSpace(name) &&
+        name.Length <= 40 && name == name.Trim() && !name.Any(char.IsControl);
+
+    public bool IsValid() => ValidId(Id) && ValidName(Name) &&
         Points != null && Points.All(point => point != null && point.IsValid()) &&
         MouseButton is >= 0 and <= 2 && Method is >= 0 and <= 2 && PositionMode is >= 0 and <= 2 &&
         RepeatMode is >= 0 and <= 2 && IntervalMilliseconds is > 0 and < 360_000_000 &&
@@ -54,6 +59,20 @@ public sealed record ClickPreset
 public sealed record PresetFile
 {
     public int Version { get; init; } = 1;
+    public const int CurrentVersion = 2;
     public ClickPreset[] Presets { get; init; } = [new()];
-    public bool IsValid() => Version == 1 && Presets is [ClickPreset preset] && preset.IsValid();
+    internal PresetFile Replace(ClickPreset updated)
+    {
+        int index = Array.FindIndex(Presets, p => p.Id == updated.Id);
+        if (index < 0) throw new InvalidOperationException("프리셋을 찾을 수 없습니다.");
+        if (Presets[index] == updated) return this;
+        ClickPreset[] copy = [.. Presets];
+        copy[index] = updated;
+        return this with { Presets = copy };
+    }
+
+    public bool IsValid() => Version is 1 or CurrentVersion && Presets is { Length: > 0 } &&
+        Presets.All(p => p is not null && p.IsValid()) &&
+        Presets.Select(p => p.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() == Presets.Length &&
+        Presets.Select(p => p.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() == Presets.Length;
 }

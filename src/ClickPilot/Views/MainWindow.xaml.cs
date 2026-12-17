@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using ClickPilot.Interop;
 using ClickPilot.Models;
@@ -18,15 +19,17 @@ public partial class MainWindow : Window
     private HwndSource? source;
     private Hotkeys? keys;
     private RecorderWindow? recorder;
+    private readonly CancellationTokenSource lifetime = new();
+    private bool checking;
     private bool closing;
     private bool readyToClose;
 
-    internal MainWindow(UserDataStore store, AppSettings settings, ClickPreset preset)
+    internal MainWindow(UserDataStore store, AppSettings settings)
     {
         InitializeComponent();
         model = (MainViewModel)DataContext;
-        model.Restore(settings, preset);
-        save = new AutoSave(store, model, preset);
+        model.Initialize(settings, store.Catalog);
+        save = new AutoSave(store, model, settings);
         if (settings.MainWindow is { } bounds)
         {
             WindowStartupLocation = WindowStartupLocation.Manual;
@@ -62,11 +65,107 @@ public partial class MainWindow : Window
             keys = new Hotkeys(new HotkeyRegistry(source.Handle));
             model.Attach(keys, new MouseInput());
             save.Start();
+            PresetPicker.SelectionChanged += SelectPreset;
+            UpdateButton.Content = $"업데이트 확인   ·   v{ReleaseClient.Current.ToString(3)}";
             TrackPosition();
             LocationChanged += OnLocationChanged;
+            if (settings.CheckUpdates && !store.Blocked) _ = CheckUpdateAsync(false);
             if (store.Blocked)
                 MessageBox.Show(this, "설정 또는 프리셋 파일을 읽을 수 없습니다. 해당 파일은 덮어쓰지 않습니다.\n%LOCALAPPDATA%\\ClickPilot 폴더의 원본과 백업을 확인하세요.",
                     "설정 복원 실패", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async void CheckUpdate(object sender, RoutedEventArgs e)
+    {
+        SettingsButton.IsChecked = false;
+        await CheckUpdateAsync(true);
+    }
+
+    private async Task CheckUpdateAsync(bool manual)
+    {
+        if (checking || closing) return;
+        checking = true;
+        UpdateButton.IsEnabled = false;
+        UpdateButton.Content = "업데이트 확인 중…";
+        string label = $"업데이트 확인   ·   v{ReleaseClient.Current.ToString(3)}";
+        try
+        {
+            var release = await Task.Run(() => ReleaseClient.LatestAsync(lifetime.Token));
+            if (closing || !model.CheckUpdates && !manual) return;
+            if (release.Version <= ReleaseClient.Current)
+            {
+                label = $"최신 버전   ·   v{ReleaseClient.Current.ToString(3)}";
+                if (manual && model.CanConfigure) ShowUpdateMessage(label);
+                return;
+            }
+            label = $"새 버전   ·   v{release.Version} 설치";
+            if (!model.CanConfigure || !IsVisible || WindowState == WindowState.Minimized) return;
+            SettingsButton.IsChecked = false;
+            model.SetEditing(true);
+            try
+            {
+                if (new UpdateWindow(release, save) { Owner = this }.ShowDialog() == true)
+                {
+                    closing = readyToClose = true;
+                    LocationChanged -= OnLocationChanged;
+                    save.Stop();
+                    keys?.Clear();
+                    Close();
+                }
+            }
+            finally { if (!closing) model.SetEditing(false); }
+        }
+        catch (Exception)
+        {
+            label = "업데이트 확인 실패 · 다시 시도";
+            if (!closing && manual && model.CanConfigure)
+                ShowUpdateMessage("공식 릴리스 정보를 확인할 수 없습니다. 잠시 후 다시 시도하세요.");
+        }
+        finally
+        {
+            checking = false;
+            UpdateButton.Content = label;
+            UpdateButton.IsEnabled = true;
+        }
+    }
+
+    private void ShowUpdateMessage(string message)
+    {
+        model.SetEditing(true);
+        try { MessageBox.Show(this, message, "업데이트 확인"); }
+        finally { model.SetEditing(false); }
+    }
+
+    private void SelectPreset(object sender, SelectionChangedEventArgs e)
+    {
+        int index = PresetPicker.SelectedIndex;
+        if (index >= 0 && index != model.PresetIndex && model.CanConfigure)
+            ChangePreset(index, false);
+    }
+
+    private void ManagePreset(object sender, RoutedEventArgs e) =>
+        ChangePreset(-1, ((Button)sender).Tag as string == "new");
+
+    private async void ChangePreset(int index, bool create)
+    {
+        if (!model.CanConfigure || closing) return;
+        model.SetEditing(true);
+        try
+        {
+            if (!await save.FlushAsync())
+            {
+                if (!closing) MessageBox.Show(this, "현재 설정을 저장하지 못해 전환을 중단했습니다.", "프리셋");
+                return;
+            }
+            if (closing) return;
+            if (index >= 0) model.ChangePreset("select", index: index);
+            else new PresetWindow(model, create) { Owner = this }.ShowDialog();
+        }
+        finally
+        {
+            PresetPicker.GetBindingExpression(ComboBox.SelectedIndexProperty)?.UpdateTarget();
+            model.SetEditing(false);
         }
     }
 
@@ -116,6 +215,8 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        lifetime.Cancel();
+        lifetime.Dispose();
         progress.Stop();
         _ = model.StopAsync();
         if (source is { IsDisposed: false }) source.RemoveHook(OnMessage);

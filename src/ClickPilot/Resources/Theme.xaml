@@ -161,7 +161,9 @@
                         <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True">
                             <Border MinWidth="{TemplateBinding ActualWidth}" Background="#20252C" Padding="3"
                                     BorderBrush="{StaticResource Edge}" BorderThickness="1" CornerRadius="4">
-                                <ItemsPresenter TextElement.Foreground="{StaticResource Ink}"/>
+                                <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="True">
+                                    <ItemsPresenter TextElement.Foreground="{StaticResource Ink}"/>
+                                </ScrollViewer>
                             </Border>
                         </Popup>
                     </Grid>

@@ -6,8 +6,8 @@ namespace ClickPilot.Services;
 internal sealed class UserDataStore(string directory)
 {
     private readonly JsonStore<AppSettings> settings = new(directory, "settings", x => x.IsValid());
-    private readonly JsonStore<PresetFile> presets = new(directory, "presets", x => x.IsValid());
-    private PresetFile file = new();
+    private readonly JsonStore<PresetFile> presets = new(directory, "presets", x => x.IsValid(), PresetFile.CurrentVersion);
+    public PresetFile Catalog { get; private set; } = new();
 
     public static UserDataStore Open() => new(Path.Combine(
         Environment.GetEnvironmentVariable("LOCALAPPDATA") ??
@@ -19,14 +19,19 @@ internal sealed class UserDataStore(string directory)
     public (AppSettings Settings, ClickPreset Preset) Load()
     {
         var options = settings.Load();
-        file = presets.Load();
-        return (options, file.Presets[0]);
+        Catalog = presets.Load() with { Version = PresetFile.CurrentVersion };
+        var active = Catalog.Presets.FirstOrDefault(p => p.Id == options.LastPresetId) ?? Catalog.Presets[0];
+        return (options with { LastPresetId = active.Id }, active);
     }
 
-    public bool Save(AppSettings options, ClickPreset preset)
+    public bool Save(AppSettings options, ClickPreset preset) =>
+        SaveAll(options, Catalog.Replace(preset));
+
+    public bool SaveAll(AppSettings options, PresetFile file)
     {
-        if (file.Presets[0] != preset) file = file with { Presets = [preset] };
-        // 각 파일을 독립적으로 저장해 한쪽의 복구 실패가 다른 쪽을 막지 않게 한다.
-        return settings.Save(options) & presets.Save(file);
+        bool ok = presets.Save(file);
+        if (ok) Catalog = file;
+        // 한쪽 파일의 복구 실패가 다른 쪽 설정 저장을 막지 않도록 한다.
+        return settings.Save(options) && ok;
     }
 }

@@ -97,17 +97,25 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
     internal void Restore(AppSettings settings, ClickPreset preset)
     {
+        CheckUpdates = settings.CheckUpdates;
         Countdown.Text = settings.CountdownSeconds.ToString();
-        Points = preset.Points;
-        Notify(nameof(Points), nameof(PointCount));
+
         RecordKey = settings.RecordKey;
         ToggleKey = settings.ToggleKey;
         PauseKey = settings.PauseKey;
         WindowKey = settings.WindowKey;
-        LockCursor = preset.LockCursor;
+
         Pinned = settings.Pinned;
         HideOnStart = settings.HideOnStart;
         ShowOnStop = settings.ShowOnStop;
+        RestorePreset(preset);
+    }
+
+    private void RestorePreset(ClickPreset preset)
+    {
+        Points = preset.Points;
+        Notify(nameof(Points), nameof(PointCount));
+        LockCursor = preset.LockCursor;
         MouseButtonIndex = preset.MouseButton;
         MethodIndex = preset.Method;
         ModeIndex = preset.RepeatMode;
@@ -119,10 +127,13 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         Milliseconds.Text = interval.Milliseconds.ToString();
         Count.Text = preset.Count.ToString();
         Duration.Text = preset.DurationSeconds.ToString();
+        Refresh();
     }
 
     internal AppSettings CaptureSettings(AppSettings previous) => previous with
     {
+        LastPresetId = Active.Id,
+        CheckUpdates = CheckUpdates,
         CountdownSeconds = Countdown.Value ?? previous.CountdownSeconds,
         RecordKey = DuplicateKeys ? previous.RecordKey : RecordKey,
         ToggleKey = DuplicateKeys ? previous.ToggleKey : ToggleKey,
