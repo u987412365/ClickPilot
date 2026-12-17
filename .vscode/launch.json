@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "ClickPilot 실행",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "ClickPilot 디버그 빌드",
+            "program": "${workspaceFolder}/src/ClickPilot/bin/Debug/net10.0-windows/win-x64/ClickPilot.exe",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}
