@@ -5,7 +5,7 @@
 ## 새 세션에서 시작하기
 
 1. [AGENTS.md](AGENTS.md)를 전체 읽고 사용자 요청과 작업 범위를 확인합니다. 이전 세션의 푸시·릴리스 승인은 해당 작업에만 적용됩니다.
-2. 저장소 루트에서 아래 명령으로 체크아웃과 SDK를 확인합니다. 기본 브랜치는 `main`이며 v0.1.1의 구현 기준은 [21b4013](https://github.com/u987412365/ClickPilot/commit/21b40137e84594063c146df5d8deb6dd215b9183)입니다. 이후 변경이 있으면 현재 소스와 테스트를 먼저 확인합니다.
+2. 저장소 루트에서 아래 명령으로 체크아웃과 SDK를 확인합니다. 기본 브랜치는 `main`입니다. 공개 버전 이후의 변경 사항은 현재 소스와 테스트에서 확인합니다.
 
 ```sh
 git status --short --branch
@@ -50,9 +50,9 @@ dotnet --info
 - [CoordinateRecorder.cs](src/ClickPilot/Interop/CoordinateRecorder.cs)와 [RecorderWindow.xaml.cs](src/ClickPilot/Views/RecorderWindow.xaml.cs)에서 커서 모니터의 작업 영역을 구하고 실제 창 크기를 측정해 중앙에 배치합니다. 기록 중에만 마우스 누름을 수집합니다.
 - [MainViewModel.Points.cs](src/ClickPilot/ViewModels/MainViewModel.Points.cs)와 [PointEditor.cs](src/ClickPilot/ViewModels/PointEditor.cs)가 좌표 목록, 편집과 미리보기를 관리합니다. 고정 모드는 첫 항목, 다중 모드는 순환 방식입니다. 좌표별 설정이 없으면 메인 설정을 따릅니다.
 - 기존 형식 버전 1을 유지합니다. 이전 데이터에 좌표나 기록 키가 없으면 빈 목록과 F4를 사용합니다. 사용자가 기록한 좌표는 로컬 프리셋에만 저장합니다.
-- 아래와 같은 Debian 13 / SDK 10.0.405 환경에서 Debug·Release 교차 빌드, Release 테스트 32건을 확인했습니다. 좌표별 실행, 음수 원점과 배율별 중앙 계산, 편집·미리보기, 상호 배제와 재시작 복원을 포함합니다. 게시 경로는 `artifacts/v0.3.0/ClickPilot.exe`입니다.
+- 아래와 같은 Debian 13 / SDK 10.0.405 환경에서 Debug·Release 교차 빌드, Release 테스트 32건을 확인했습니다. 좌표별 실행, 음수 원점과 배율별 중앙 계산, 편집·미리보기, 상호 배제와 재시작 복원을 포함합니다. 로컬 검증용 EXE와 빌드 캐시는 정리했습니다. 필요할 때 아래 명령으로 다시 생성합니다.
 
-## v0.2.0 클라우드 검증 · 미출시
+## 클라우드 교차 빌드와 테스트
 
 Debian 13 x64, .NET SDK 10.0.405, 런타임 10.0.16에서 확인했습니다. 이 환경에서는 SDK가 기본 PATH에 없어 아래와 같이 준비된 SDK와 NuGet 캐시를 사용했습니다. 다른 환경에서는 설치 위치에 맞추세요.
 
@@ -65,13 +65,12 @@ dotnet --info
 dotnet build ClickPilot.slnx -c Debug -p:EnableWindowsTargeting=true -p:NuGetAudit=false
 dotnet build ClickPilot.slnx -c Release -p:EnableWindowsTargeting=true -p:NuGetAudit=false
 dotnet test tests/ClickPilot.Tests -c Release --no-build
-dotnet publish src/ClickPilot -c Release -r win-x64 -p:EnableWindowsTargeting=true --no-restore -o artifacts/v0.2.0
+dotnet publish src/ClickPilot -c Release -r win-x64 -p:EnableWindowsTargeting=true --no-restore -o artifacts/publish
 ```
 
-- Debug·Release 교차 빌드 모두 경고 0건, 오류 0건. 캐시를 이용한 빌드로 NuGet 취약점 감사는 수행하지 않았습니다.
-- Release xUnit 23건 통과(저장·복원 9건, 엔진 8건, 실행·단축키 6건). 모의 입력으로 묶음 수, 시간 제한, 일시정지, 긴 대기 취소, 중복 실행 차단, 예외 정리, 키 충돌, 입력 오류와 좌표 누락, 창 복원 요청을 확인했습니다.
+- 캐시를 이용하는 위 명령은 NuGet 취약점 감사를 생략합니다.
 - Windows에서는 테스트가 WPF 프로젝트를 직접 참조합니다. Linux에서는 모델·ViewModel·서비스 소스를 net10.0으로 컴파일하며 DispatcherTimer 기반 AutoSave와 Win32 호출은 제외합니다. 저장 실패는 Windows에서 파일 잠금, Linux에서 대상 경로를 디렉터리로 막아 재현합니다.
-- 로컬 게시 폴더에 `artifacts/v0.2.0/ClickPilot.exe` 1개(140,263,484바이트), Windows GUI x64 형식을 확인했습니다. 산출물은 Git에서 제외하며 공개 릴리스와 태그는 만들지 않았습니다.
+- 로컬 게시 결과는 Git에서 제외합니다. 공개 릴리스는 위의 수동 워크플로에서 생성합니다.
 
 ## 다음 작업
 

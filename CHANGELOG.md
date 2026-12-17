@@ -4,6 +4,7 @@
 
 ## 미출시
 
+- 릴리스 작업에서 임시 파일 `tags.txt`와 `asset.json`을 생성하지 않도록 정리하고 클라우드 게시 경로를 `artifacts/publish`로 통일했습니다.
 - `main`에 수동 실행용 GitHub Actions 워크플로를 추가했습니다. Windows 빌드와 테스트, 단일 EXE 업로드 및 SHA-256 검증을 수행하고 공개 옵션을 선택하면 새 버전을 Latest로 게시합니다.
 
 ## [v0.3.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.3.0) · 2026-12-17
