@@ -1,0 +1,122 @@
+name: ClickPilot Windows 릴리스
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: '검증 후 새 버전을 Latest로 공개 (해제 시 임시 초안 업로드 검증 후 삭제)'
+        type: boolean
+        default: false
+      notes:
+        description: '공개할 버전의 한국어 변경 사항 (공개 시 필수)'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clickpilot-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'u987412365/ClickPilot' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      sha256: ${{ steps.check.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build ClickPilot.slnx -c Debug
+      - run: dotnet build ClickPilot.slnx -c Release
+      - run: dotnet test tests/ClickPilot.Tests -c Release --no-build
+      - run: dotnet publish src/ClickPilot -c Release -r win-x64 --self-contained true -o artifacts/publish
+      - name: 단일 EXE와 버전 확인
+        id: check
+        shell: pwsh
+        run: |
+          $project = [xml](Get-Content src/ClickPilot/ClickPilot.csproj -Raw)
+          $manifest = [xml](Get-Content src/ClickPilot/app.manifest -Raw)
+          $version = $project.Project.PropertyGroup.Version
+          if ($version -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') { throw '버전 형식 오류' }
+          $files = @(Get-ChildItem artifacts/publish -Force)
+          if ($files.Count -ne 1 -or $files[0].Name -cne 'ClickPilot.exe') { throw '게시 파일 확인 실패' }
+          if ($manifest.assembly.assemblyIdentity.version -ne "$version.0" -or
+              $files[0].VersionInfo.ProductVersion -ne "$version+$env:GITHUB_SHA") { throw '제품 버전 불일치' }
+          $hash = (Get-FileHash $files[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ClickPilot-win-x64
+          path: artifacts/publish/ClickPilot.exe
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: ClickPilot-win-x64
+      - name: 초안 업로드 및 무결성 확인 후 공개 또는 정리
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA256: ${{ needs.build.outputs.sha256 }}
+          PUBLISH: ${{ inputs.publish }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          file=ClickPilot.exe
+          echo "$SHA256  $file" | sha256sum --check
+          size=$(stat -c %s "$file")
+          tag="v$VERSION"
+          if [[ "$PUBLISH" == true ]]; then
+            [[ "$NOTES" =~ [^[:space:]] ]] || { echo '변경 사항을 입력하세요.'; exit 1; }
+            latest=$(gh api "$repo/releases/latest" --jq .tag_name)
+            [[ "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$latest" != "$tag" &&
+               "$(printf '%s\n' "$latest" "$tag" | sort -V | tail -1)" == "$tag" ]] ||
+              { echo '현재 Latest보다 높은 버전만 공개할 수 있습니다.'; exit 1; }
+            gh api "$repo/git/matching-refs/tags/$tag" | jq -e --arg ref "refs/tags/$tag" 'all(.[]; .ref != $ref)'
+            gh api --paginate "$repo/releases?per_page=100" --jq '.[].tag_name' > tags.txt
+            if grep -Fxq "$tag" tags.txt; then echo '동일 버전의 초안 또는 릴리스가 있습니다.'; exit 1; fi
+          else
+            tag="verify-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            NOTES='업로드 검증용 임시 초안'
+          fi
+          body=$(printf '%s\n\nWindows x64 · %s바이트\n\nSHA-256 `%s`' "$NOTES" "$size" "$SHA256")
+          id=$(gh api -X POST "$repo/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
+            -f name="ClickPilot $tag" -f body="$body" -F draft=true --jq .id)
+          endpoint="$repo/releases/$id"
+          if [[ "$PUBLISH" != true ]]; then
+            trap 'gh api -X DELETE "$endpoint"' EXIT
+          fi
+          curl --fail-with-body --silent --show-error -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Content-Type: application/octet-stream' --data-binary "@$file" \
+            "https://uploads.github.com/$endpoint/assets?name=$file" > asset.json
+          gh api "$endpoint" | jq -e --arg tag "$tag" --arg sha "$GITHUB_SHA" \
+            --arg digest "sha256:$SHA256" --argjson size "$size" '
+            .draft and .tag_name == $tag and .target_commitish == $sha and
+            (.assets | length == 1) and (.assets[0] | .name == "ClickPilot.exe" and
+            .state == "uploaded" and .size == $size and .digest == $digest)'
+          echo "ClickPilot v$VERSION · $size 바이트 · SHA-256 $SHA256" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ "$PUBLISH" == true ]]; then
+            [[ "$(gh api "$repo/commits/main" --jq .sha)" == "$GITHUB_SHA" ]] || { echo 'main이 변경됐습니다.'; exit 1; }
+            gh api -X PATCH "$endpoint" -F draft=false -F prerelease=false -f make_latest=true --jq .html_url
+            [[ "$(gh api "$repo/releases/latest" --jq .id)" == "$id" ]]
+            [[ "$(gh api "$repo/git/ref/tags/$tag" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          fi
