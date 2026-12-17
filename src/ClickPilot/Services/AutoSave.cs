@@ -29,12 +29,7 @@ internal sealed class AutoSave(UserDataStore store, MainViewModel model, ClickPr
     private void Schedule()
     {
         preset = model.Capture(preset);
-        settings = settings with
-        {
-            Pinned = model.Pinned,
-            HideOnStart = model.HideOnStart,
-            ShowOnStop = model.ShowOnStop
-        };
+        settings = model.CaptureSettings(settings);
         revision++;
         model.SaveStatus = "저장 중…";
         timer.Stop();
@@ -61,7 +56,7 @@ internal sealed class AutoSave(UserDataStore store, MainViewModel model, ClickPr
             if (version != revision) continue;
             model.SaveStatus = store.Blocked ? "설정 파일 확인 필요"
                 : !success ? "자동 저장 실패"
-                : model.HasError ? "유효한 값만 저장됨"
+                : model.HasInvalidInput ? "유효한 값만 저장됨"
                 : store.Recovered ? "백업 복구 후 저장됨" : "자동 저장됨";
             return success;
         }

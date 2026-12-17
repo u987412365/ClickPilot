@@ -1,6 +1,6 @@
 # ClickPilot 개발 인수인계
 
-**현재 공개 버전은 [v0.1.1 시험판](https://github.com/u987412365/ClickPilot/releases/tag/v0.1.1)입니다.** 설정을 저장하고 복원할 수 있습니다. 실제 클릭 엔진과 전역 단축키는 아직 없습니다.
+**배포 버전은 [v0.3.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.3.0)입니다.** 자동 클릭 엔진과 전역 단축키, F4 좌표 기록 및 목록 편집을 포함합니다. Windows 대화형 검증이 남았습니다.
 
 ## 새 세션에서 시작하기
 
@@ -20,38 +20,52 @@ dotnet --info
 | 영역 | 현재 상태와 관련 파일 |
 | --- | --- |
 | 앱 시작과 종료 | [App.xaml.cs](src/ClickPilot/App.xaml.cs)에서 데이터를 읽고 [MainWindow.xaml.cs](src/ClickPilot/Views/MainWindow.xaml.cs)에서 창 위치와 종료 전 저장을 처리합니다. |
-| 메인 화면 | [MainWindow.xaml](src/ClickPilot/Views/MainWindow.xaml)과 [Theme.xaml](src/ClickPilot/Resources/Theme.xaml)에 420×560 DIP 다크 테마를 구현했습니다. 시작·기록·목록 편집 등 미구현 버튼은 비활성화되어 있습니다. |
+| 메인 화면 | [MainWindow.xaml](src/ClickPilot/Views/MainWindow.xaml)과 [Theme.xaml](src/ClickPilot/Resources/Theme.xaml)에 420×560 DIP 다크 테마를 구현했습니다. 시작·중지 버튼과 톱니바퀴 설정을 연결했습니다. 기록·목록 편집은 클릭 실행 중 비활성화됩니다. |
 | 입력과 계산 | [MainViewModel.cs](src/ClickPilot/ViewModels/MainViewModel.cs), [NumberField.cs](src/ClickPilot/ViewModels/NumberField.cs), [ClickInterval.cs](src/ClickPilot/Models/ClickInterval.cs)에서 선택 상태, 숫자 검증, 예상 CPS를 처리합니다. |
 | 저장과 복구 | [UserData.cs](src/ClickPilot/Models/UserData.cs)는 형식 버전 1과 기본 프리셋 하나를 지원합니다. [AutoSave.cs](src/ClickPilot/Services/AutoSave.cs)는 180ms 동안 변경을 모으고 쓰기 순서를 보장합니다. [UserDataStore.cs](src/ClickPilot/Services/UserDataStore.cs)와 [JsonStore.cs](src/ClickPilot/Services/JsonStore.cs)가 파일별 교체와 백업 복구를 담당합니다. |
-| 위치와 옵션 | [WindowPlacement.cs](src/ClickPilot/Interop/WindowPlacement.cs)가 화면 밖 창 위치를 보정합니다. 항상 위 표시는 동작합니다. 시작 시 숨기기·종료 시 표시와 클릭 위치는 현재 선택값만 저장합니다. |
+| 실행과 표시 | [ClickEngine.cs](src/ClickPilot/Services/ClickEngine.cs)가 Stopwatch와 취소 가능한 대기로 묶음 단위 반복을 처리합니다. [MainViewModel.Execution.cs](src/ClickPilot/ViewModels/MainViewModel.Execution.cs)가 시작 검증, 진행 표시, 숨김·복원, 정지를 담당합니다. |
+| 전역 키와 입력 | [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에서 등록 결과와 실행 가능 여부를 관리합니다. [HotkeyRegistry.cs](src/ClickPilot/Interop/HotkeyRegistry.cs)와 [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)가 Win32를 호출합니다. 창에서 WM_HOTKEY를 수신하고 닫기 전에 실행 종료와 저장을 기다립니다. |
+| 위치와 옵션 | [WindowPlacement.cs](src/ClickPilot/Interop/WindowPlacement.cs)가 화면 밖 창 위치를 보정합니다. 기존 형식 버전 1에 일반 단축키, 시작 대기(기본 3초), 프리셋별 커서 고정을 추가했습니다. 실행 상태는 저장하지 않습니다. |
 
-## 다음 권장 작업 · 클릭 엔진과 전역 단축키
+## v0.3.0 좌표 기능과 검증
 
-**v0.2.0은 제안한 목표 버전이며 아직 확정하거나 배포하지 않았습니다.** 다음 요청이 이 범위라면 아래 순서로 진행합니다.
+- [CoordinateRecorder.cs](src/ClickPilot/Interop/CoordinateRecorder.cs)와 [RecorderWindow.xaml.cs](src/ClickPilot/Views/RecorderWindow.xaml.cs)에서 커서 모니터의 작업 영역을 구하고 실제 창 크기를 측정해 중앙에 배치합니다. 기록 중에만 마우스 누름을 수집합니다.
+- [MainViewModel.Points.cs](src/ClickPilot/ViewModels/MainViewModel.Points.cs)와 [PointEditor.cs](src/ClickPilot/ViewModels/PointEditor.cs)가 좌표 목록, 편집과 미리보기를 관리합니다. 고정 모드는 첫 항목, 다중 모드는 순환 방식입니다. 좌표별 설정이 없으면 메인 설정을 따릅니다.
+- 기존 형식 버전 1을 유지합니다. 이전 데이터에 좌표나 기록 키가 없으면 빈 목록과 F4를 사용합니다. 사용자가 기록한 좌표는 로컬 프리셋에만 저장합니다.
+- 아래와 같은 Debian 13 / SDK 10.0.405 환경에서 Debug·Release 교차 빌드, Release 테스트 32건을 확인했습니다. 좌표별 실행, 음수 원점과 배율별 중앙 계산, 편집·미리보기, 상호 배제와 재시작 복원을 포함합니다. 게시 경로는 `artifacts/v0.3.0/ClickPilot.exe`입니다.
 
-1. **모의 입력으로 엔진부터 검증합니다.** 시간 측정·대기와 마우스 입력을 분리합니다. 단조 증가 시계와 취소 가능한 대기로 무한·횟수·시간 반복을 구현합니다. 더블·트리플도 한 묶음이 반복 1회입니다. 제어 로직은 가능하면 WPF에 의존하지 않게 구성합니다.
-2. **정지 경로를 먼저 확보합니다.** F3 시작·중지, F5 일시정지·재개, F6 메인 창 표시·숨기기, Ctrl+F12 긴급 정지를 연결합니다. 필수 정지 키 등록 실패 시 시작을 막고, 종료 시 등록과 입력 상태를 정리합니다. F4는 이후 좌표 기록 단계에 사용합니다.
-3. **기존 UI와 연결합니다.** 현재 시작 버튼은 비활성화되어 있고 진행률은 0입니다. 실제 실행 상태, 횟수, 경과 시간과 숨김·복원 옵션을 연결합니다. 무한 반복에는 종료 시각과 진행률을 임의로 표시하지 않습니다. 고정·다중 좌표가 없으면 시작을 막고 이유를 안내합니다.
-4. **회귀를 확인합니다.** 잘못된 입력은 현재 화면에서 시작을 차단해야 합니다. 저장용 사본의 마지막 유효한 값으로 실행하지 않습니다. 일시정지 중 입력 0건, 긴 대기 중 즉시 정지, 중복 실행 방지, 종료 후 입력 해제, 재시작 시 대기 상태를 확인합니다.
+## v0.2.0 클라우드 검증 · 미출시
 
-이후 순서는 F4 좌표 기록·다중 좌표 편집 → 프리셋 관리와 환경설정 → 업데이트 검증·복구 → 정식 배포입니다. 세부 요구사항은 [AGENTS.md](AGENTS.md)를 따릅니다.
-
-## 클라우드와 Windows 검증
-
-- **Windows x64와 .NET 10 SDK**가 기준 환경입니다. [README.md](README.md)의 Debug·Release 빌드와 테스트 명령을 사용합니다. 실제 입력은 전용 테스트 창에서만 확인합니다.
-- **Linux 등 Windows 외 환경**에서는 .NET 10 SDK와 NuGet 접근이 가능하면 아래 교차 빌드를 시도할 수 있습니다. 이 명령은 클라우드에서 아직 검증하지 않았습니다. 현재 [테스트 프로젝트](tests/ClickPilot.Tests/ClickPilot.Tests.csproj)는 Windows 대상 WPF 앱을 직접 참조하므로 테스트 실행은 Windows에서 확인합니다.
+Debian 13 x64, .NET SDK 10.0.405, 런타임 10.0.16에서 확인했습니다. 이 환경에서는 SDK가 기본 PATH에 없어 아래와 같이 준비된 SDK와 NuGet 캐시를 사용했습니다. 다른 환경에서는 설치 위치에 맞추세요.
 
 ```sh
-dotnet build ClickPilot.slnx -c Debug -p:EnableWindowsTargeting=true
-dotnet build ClickPilot.slnx -c Release -p:EnableWindowsTargeting=true
+export DOTNET_ROOT=/workspace/.dotnet-10.0.405
+export PATH="$DOTNET_ROOT:$PATH"
+export HOME=/workspace/.clickpilot-home
+export DOTNET_CLI_HOME="$HOME" TMPDIR="$HOME/tmp" NUGET_PACKAGES="$HOME/packages"
+dotnet --info
+dotnet build ClickPilot.slnx -c Debug -p:EnableWindowsTargeting=true -p:NuGetAudit=false
+dotnet build ClickPilot.slnx -c Release -p:EnableWindowsTargeting=true -p:NuGetAudit=false
+dotnet test tests/ClickPilot.Tests -c Release --no-build
+dotnet publish src/ClickPilot -c Release -r win-x64 -p:EnableWindowsTargeting=true --no-restore -o artifacts/v0.2.0
 ```
 
-- 교차 빌드 결과와 Windows 실행 결과를 따로 기록합니다. 로컬 `artifacts/`, 사용자 설정, 인증 정보는 저장소에 없습니다. 새 환경에서는 게시물을 다시 생성하고 격리된 복사본으로 검증합니다.
+- Debug·Release 교차 빌드 모두 경고 0건, 오류 0건. 캐시를 이용한 빌드로 NuGet 취약점 감사는 수행하지 않았습니다.
+- Release xUnit 23건 통과(저장·복원 9건, 엔진 8건, 실행·단축키 6건). 모의 입력으로 묶음 수, 시간 제한, 일시정지, 긴 대기 취소, 중복 실행 차단, 예외 정리, 키 충돌, 입력 오류와 좌표 누락, 창 복원 요청을 확인했습니다.
+- Windows에서는 테스트가 WPF 프로젝트를 직접 참조합니다. Linux에서는 모델·ViewModel·서비스 소스를 net10.0으로 컴파일하며 DispatcherTimer 기반 AutoSave와 Win32 호출은 제외합니다. 저장 실패는 Windows에서 파일 잠금, Linux에서 대상 경로를 디렉터리로 막아 재현합니다.
+- 로컬 게시 폴더에 `artifacts/v0.2.0/ClickPilot.exe` 1개(140,263,484바이트), Windows GUI x64 형식을 확인했습니다. 산출물은 Git에서 제외하며 공개 릴리스와 태그는 만들지 않았습니다.
 
-## 마지막 검증 기록 · v0.1.1
+## 다음 작업
+
+1. **Windows 전용 동작은 모두 미확인입니다.** Linux에는 WPF와 대화형 Windows 세션이 없습니다. Windows 10·11 x64에서 [README.md](README.md)의 빌드와 테스트를 다시 실행하고 격리한 LOCALAPPDATA와 전용 테스트 창을 사용하세요. 다른 앱에서 F3 또는 Ctrl+F12를 먼저 등록해 시작 차단을 확인하고, F6 충돌 시 자동 숨김 방지와 종료 후 키 재등록도 확인합니다.
+2. 실제 단일·더블·트리플 입력 수, 버튼 종류, 백그라운드 단축키, 긴 간격·시작 대기 중 긴급 정지, 일시정지 중 입력 0건, 커서와 버튼 해제, 숨김·복원, 설정 변경 직후 종료·재실행을 확인합니다. 특히 Ctrl+F12는 Windows 디버거 예약 키와 충돌할 수 있습니다. 단일 EXE의 .NET 미설치 PC 실행, 혼합 DPI에서의 화면 배치도 미확인입니다.
+3. 실제 Windows에서 F4 기록 창을 이동한 뒤 닫고 다른 모니터에서 다시 열어 작업 영역 중앙 배치, 커서 유지, 자체 창 조작 제외, 종료 후 감시 해제를 확인합니다. 음수 원점과 100·125·150·200% 혼합 DPI, 화면 밖 좌표 차단과 편집·미리보기도 확인합니다.
+4. 다음 개발 단계는 프리셋 관리·환경설정 확장 → 업데이트 검증·복구 → v1.0.0 정식 배포입니다.
+
+## 이전 Windows 검증 기록 · v0.1.1
 
 - Windows에서 Debug·Release 빌드 경고와 오류 0건, [설정 단위 테스트](tests/ClickPilot.Tests/UserDataTests.cs) 8건 통과.
 - 별도 실행 검증에서 체크박스 3개를 각각 하나씩 바꾸고 즉시 종료한 다음 다른 폴더의 EXE로 재실행해 복원을 확인했습니다. 잘못된 숫자를 입력해도 체크박스 변경이 유지됐고, 두 JSON 파일을 각각 손상시켰을 때 백업 복구가 동작했습니다. 화면 밖 창 위치 보정도 확인했습니다.
 - 위 실행 검증은 저장소의 xUnit 8건과 별개입니다. 새 환경에서 재검증할 때는 테스트 프로세스의 `LOCALAPPDATA`를 임시 경로로 지정하고 실제 사용자 파일을 변경하지 않습니다.
 - 게시 자산은 `ClickPilot.exe` 1개(140,243,986바이트)입니다. GitHub와 로컬 SHA-256이 일치했습니다.
-- **미확인** 항목은 .NET 미설치 PC, Windows 10 별도 환경, 다중 모니터의 혼합 DPI 배율과 클라우드 교차 빌드입니다.
+- **미확인** 항목은 .NET 미설치 PC, Windows 10 별도 환경, 다중 모니터의 혼합 DPI 배율입니다.

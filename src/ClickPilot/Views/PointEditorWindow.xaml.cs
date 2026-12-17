@@ -1,0 +1,20 @@
+using System.Windows;
+using ClickPilot.ViewModels;
+
+namespace ClickPilot.Views;
+
+public partial class PointEditorWindow : Window
+{
+    internal PointEditorWindow(PointEditor editor)
+    {
+        InitializeComponent();
+        DataContext = editor;
+    }
+
+    private void Clear(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show(this, "등록된 좌표를 모두 삭제할까요?", Title, MessageBoxButton.YesNo,
+            MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes)
+            ((PointEditor)DataContext).Edit.Execute("clear");
+    }
+}

@@ -1,0 +1,49 @@
+<Window x:Class="ClickPilot.Views.PointEditorWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="좌표 목록 편집" Width="490" Height="435"
+    WindowStartupLocation="CenterOwner" Background="#121519" Foreground="{StaticResource Ink}"
+    ResizeMode="NoResize" FontFamily="Segoe UI, Malgun Gothic" FontSize="13">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource Field}"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="CaretBrush" Value="White"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="15">
+        <TextBlock DockPanel.Dock="Top" Text="고정 좌표는 첫 항목을, 다중 좌표는 목록 순서대로 사용합니다." Margin="0,0,0,10"/>
+        <StackPanel DockPanel.Dock="Bottom">
+            <UniformGrid Rows="1" Height="30" Margin="0,8,0,12">
+                <Button Content="위로" Command="{Binding Edit}" CommandParameter="up"/>
+                <Button Content="아래로" Command="{Binding Edit}" CommandParameter="down"/>
+                <Button Content="삭제" Command="{Binding Edit}" CommandParameter="delete"/>
+                <Button Content="전체 삭제" Click="Clear"/>
+            </UniformGrid>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="1.4*"/>
+                    <ColumnDefinition Width="1.4*"/><ColumnDefinition Width="1.2*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="22"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+                <TextBlock Text="X"/><TextBlock Grid.Column="1" Text="Y"/>
+                <TextBlock Grid.Column="2" Text="버튼"/><TextBlock Grid.Column="3" Text="클릭 방식"/>
+                <TextBlock Grid.Column="4" Text="대기(ms)"/>
+                <TextBox Grid.Row="1" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="X"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Y"/>
+                <ComboBox Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Buttons}" SelectedIndex="{Binding Button}"/>
+                <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding Methods}" SelectedIndex="{Binding Method}"/>
+                <TextBox Grid.Row="1" Grid.Column="4" Text="{Binding Delay, UpdateSourceTrigger=PropertyChanged}" ToolTip="비우면 메인 간격을 사용합니다."/>
+            </Grid>
+            <TextBlock Text="대기 시간을 비우면 메인 간격을 사용합니다." Foreground="{StaticResource Muted}" Margin="0,6"/>
+            <UniformGrid Rows="1" Height="32">
+                <Button Content="추가" Command="{Binding Edit}" CommandParameter="add" Background="{StaticResource Accent}"/>
+                <Button Content="선택 항목 수정" Command="{Binding Edit}" CommandParameter="replace"/>
+                <Button Content="미리보기" Command="{Binding Edit}" CommandParameter="preview" ToolTip="클릭 없이 커서만 이동합니다."/>
+                <Button Content="닫기" IsCancel="True"/>
+            </UniformGrid>
+            <TextBlock Foreground="{StaticResource Error}" Height="22" Margin="0,4,0,0" Text="{Binding Error}"/>
+        </StackPanel>
+        <ListBox Background="{StaticResource Field}" Foreground="White" ItemsSource="{Binding Points}" DisplayMemberPath="Label"
+                 SelectedIndex="{Binding Index, Mode=TwoWay}" AutomationProperties.Name="등록된 좌표"/>
+    </DockPanel>
+</Window>

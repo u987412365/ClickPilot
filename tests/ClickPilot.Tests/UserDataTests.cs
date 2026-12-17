@@ -87,11 +87,60 @@ public sealed class UserDataTests : IDisposable
         var (settings, preset) = store.Load();
         Assert.True(store.Save(settings, preset));
         var changed = settings with { Pinned = true };
-        using (File.Open(PathOf("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+        var path = PathOf("settings.json");
+        if (OperatingSystem.IsWindows())
+        {
+            using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.False(store.Save(changed, preset));
+        }
+        else
+        {
+            // Unix에서는 열린 파일도 교체할 수 있으므로 대상 경로를 디렉터리로 막는다.
+            File.Move(path, path + ".original");
+            Directory.CreateDirectory(path);
             Assert.False(store.Save(changed, preset));
+            Directory.Delete(path);
+            File.Move(path + ".original", path);
+        }
         Assert.True(store.Save(changed, preset));
         Assert.True(Open().Load().Settings.Pinned);
         Assert.Empty(directory.GetFiles("*.tmp"));
+    }
+
+    [Fact]
+    public void ClickOptionsRoundTripKeepsLastValidKeysAndCountdown()
+    {
+        var store = Open();
+        var (settings, preset) = store.Load();
+        var model = new MainViewModel { LockCursor = true, ToggleKey = 7, PauseKey = 8, WindowKey = 9 };
+        model.Countdown.Text = "12";
+        var valid = model.CaptureSettings(settings);
+        model.ToggleKey = 8;
+        model.Countdown.Text = "61";
+        Assert.True(store.Save(model.CaptureSettings(valid), model.Capture(preset)));
+        var (options, restored) = Open().Load();
+        var next = new MainViewModel();
+        next.Restore(options, restored);
+        Assert.Equal((7, 8, 9), (next.ToggleKey, next.PauseKey, next.WindowKey));
+        Assert.Equal(12, next.Countdown.Value);
+        Assert.True(next.LockCursor);
+        Assert.True(next.Idle);
+    }
+
+    [Fact]
+    public void CoordinatesAndRecordKeySurviveRestart()
+    {
+        var store = Open();
+        var (settings, preset) = store.Load();
+        ClickPoint[] points = [new(-70, 80, 1, 2, 100), new(1, 2)];
+        Assert.True(store.Save(settings with { RecordKey = 10 }, preset with { PositionMode = 2, Points = points }));
+        var (options, restored) = Open().Load();
+        var next = new MainViewModel();
+        next.Restore(options, restored);
+        Assert.Equal(points, next.Points);
+        Assert.Equal(10, next.RecordKey);
+        Assert.False(next.Recording);
+        Assert.True(next.Idle);
     }
 
     public void Dispose() => directory.Delete(recursive: true);

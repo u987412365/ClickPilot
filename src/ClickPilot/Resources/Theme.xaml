@@ -148,7 +148,7 @@
                                       StrokeThickness="1.4" VerticalAlignment="Center"/>
                                 <TextBlock Text="{TemplateBinding Tag}" Foreground="{StaticResource Blue}"
                                            Style="{StaticResource Glyph}" Margin="0,0,3,0"/>
-                                <ContentPresenter Margin="4,0,0,0" Content="{TemplateBinding SelectionBoxItem}"
+                                <ContentPresenter Margin="4,0,0,0" Content="{TemplateBinding SelectionBoxItem}" ContentStringFormat="{TemplateBinding ItemStringFormat}"
                                                   VerticalAlignment="Center"/>
                             </DockPanel>
                         </Border>
