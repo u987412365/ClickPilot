@@ -1,6 +1,6 @@
 # ClickPilot 개발 인수인계
 
-**GitHub Latest 공개 버전은 [v0.4.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.4.0)입니다.** 커서 옆 기록 표시, 프리셋 관리, 자동 업데이트와 화면 개선을 포함합니다. v0.3.0 사용자는 이번에 직접 EXE를 교체해야 합니다.
+**GitHub Latest 공개 버전은 [v0.5.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.5.0)입니다.** 이동 가능한 설정 창과 원형 기록 커서를 추가했습니다. v0.4.0에서는 앱 설정에서 업데이트를 확인할 수 있습니다.
 
 ## 새 세션에서 시작하기
 
@@ -32,6 +32,12 @@ dotnet --info
 - [SettingsWindow.xaml](src/ClickPilot/Views/SettingsWindow.xaml)은 메인 창과 같은 ViewModel을 사용합니다. 창이 열려 있는 동안 일반 전역 키를 차단하고 저장 및 업데이트 상태를 표시합니다.
 - [RingCursor.cs](src/ClickPilot/Models/RingCursor.cs)가 중심점과 투명한 내부가 있는 원을 만듭니다. [RecordingCursor.cs](src/ClickPilot/Interop/RecordingCursor.cs)는 같은 EXE에서 실행되는 보조 프로세스로 Windows 표준 커서를 일시 변경하고 기록 종료 신호 또는 부모 종료 시 시스템 구성표를 다시 불러옵니다. 두 프로세스를 함께 강제 종료하면 수동 복원이 필요할 수 있습니다.
 - Debian 13, .NET 10.0.405에서 Debug·Release 교차 빌드와 테스트 54건이 통과했습니다. [Verify-Recording.ps1](tests/Verify-Recording.ps1)은 GitHub 호스팅 Windows 러너에서만 실행합니다.
+
+### v0.5.0 배포 확인
+
+- [Windows 검증 및 공개](https://github.com/u987412365/ClickPilot/actions/runs/50050512475)와 태그는 [edc35c1](https://github.com/u987412365/ClickPilot/commit/edc35c19c5510895840a20b680bd66433047a889)을 가리킵니다. Debug·Release 경고·오류 0건, 테스트 54건 통과, 설정 창 열기·닫기, 기록 명령 전후 기본 화살표의 클릭 지점 변경과 복원, 동일 버전 EXE 교체·재시작·설정 유지를 확인했습니다.
+- 정식 Latest 자산은 [ClickPilot.exe](https://github.com/u987412365/ClickPilot/releases/download/v0.5.0/ClickPilot.exe) 1개(140,330,002바이트)입니다. 빌드 결과, GitHub 자산, 다시 받은 `artifacts/github-v0.5.0/ClickPilot.exe`의 SHA-256이 모두 `2d5dfbf4027caed2873b57098c677ad5495e875678ac8b569f5d614f4b7f7101`로 일치했습니다.
+- 러너에서는 실제 키 입력 대신 창에 기록 명령을 전달했습니다. 물리 입력, 배율별 렌더링과 사용자 지정 커서, 강제 종료 시 복원, v0.4.0에서 앱 내 업데이트는 미확인입니다.
 
 ## v0.4.0 구현
 
