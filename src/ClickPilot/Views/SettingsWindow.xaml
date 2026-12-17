@@ -1,7 +1,7 @@
 <Window x:Class="ClickPilot.Views.SettingsWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="ClickPilot 설정" Icon="/Assets/ClickPilot.ico" Width="400" Height="550"
+    Title="ClickPilot 설정" Icon="/Assets/ClickPilot.ico" Width="360" Height="468"
     WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowStyle="None"
     ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
     Foreground="{StaticResource Ink}" FontFamily="Segoe UI, Malgun Gothic" FontSize="13"
@@ -13,17 +13,17 @@
         <Style x:Key="Shortcut" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="ItemsSource" Value="{Binding FunctionKeys}"/>
             <Setter Property="ItemStringFormat" Value="F{0}"/>
-            <Setter Property="Width" Value="112"/>
+            <Setter Property="Width" Value="Auto"/>
             <Setter Property="Height" Value="28"/>
-            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
         </Style>
         <Style x:Key="Row" TargetType="Grid">
-            <Setter Property="Height" Value="34"/>
+            <Setter Property="Height" Value="32"/>
         </Style>
     </Window.Resources>
-    <Border Background="#121519" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="9">
+    <Border Style="{StaticResource DialogFrame}">
         <DockPanel>
-            <DockPanel DockPanel.Dock="Top" Height="44" Margin="14,0,5,0">
+            <DockPanel DockPanel.Dock="Top" Height="40" Margin="14,0,5,0">
                 <Button DockPanel.Dock="Right" Content="&#xE8BB;" Height="32" Style="{StaticResource TitleButton}"
                         Click="CloseWindow" AutomationProperties.AutomationId="CloseSettings" AutomationProperties.Name="설정 닫기" ToolTip="닫기 (Esc)"/>
                 <StackPanel Orientation="Horizontal" Background="Transparent" MouseLeftButtonDown="DragTitle">
@@ -31,20 +31,20 @@
                     <TextBlock Text="설정" FontSize="16" Style="{StaticResource Heading}"/>
                 </StackPanel>
             </DockPanel>
-            <DockPanel DockPanel.Dock="Bottom" Margin="16,8,12,12">
+            <DockPanel DockPanel.Dock="Bottom" Margin="14,8,12,10">
                 <Button DockPanel.Dock="Right" Width="92" Height="32" Content="닫기" IsCancel="True"
                         Background="{StaticResource Accent}" BorderBrush="{StaticResource Accent}"/>
                 <TextBlock Text="{Binding SaveStatus}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
             </DockPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="12,0">
-                    <Border Style="{StaticResource Panel}">
+                    <Border Style="{StaticResource Panel}" Padding="10,8">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE916;" Style="{StaticResource SectionIcon}"/>
                                 <TextBlock Text="클릭 동작" Style="{StaticResource Heading}"/>
                             </StackPanel>
-                            <Grid Style="{StaticResource Row}" Margin="0,5,0,6">
+                            <Grid Style="{StaticResource Row}" Margin="0,3,0,5">
                                 <TextBlock Text="시작 대기" VerticalAlignment="Center"/>
                                 <TextBlock Text="0~60초" Margin="72,0,0,0" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
                                 <ContentControl Content="{Binding Countdown}" HorizontalAlignment="Right" Width="112" Height="28"/>
@@ -52,29 +52,39 @@
                             <CheckBox Content="클릭 중 커서 고정" IsChecked="{Binding LockCursor}"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource Panel}" Margin="0,8">
+                    <Border Style="{StaticResource Panel}" Padding="10,8" Margin="0,8">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                 <TextBlock Text="&#xE765;" Style="{StaticResource SectionIcon}"/>
                                 <TextBlock Text="전역 단축키" Style="{StaticResource Heading}"/>
                             </StackPanel>
-                            <Grid Style="{StaticResource Row}">
-                                <TextBlock Text="시작 · 중지" VerticalAlignment="Center"/>
-                                <ComboBox Style="{StaticResource Shortcut}" SelectedItem="{Binding ToggleKey}" AutomationProperties.Name="시작 · 중지 키"/>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <TextBlock Text="좌표 기록" VerticalAlignment="Center"/>
-                                <ComboBox Style="{StaticResource Shortcut}" SelectedItem="{Binding RecordKey}" AutomationProperties.Name="좌표 기록 키"/>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <TextBlock Text="일시정지 · 재개" VerticalAlignment="Center"/>
-                                <ComboBox Style="{StaticResource Shortcut}" SelectedItem="{Binding PauseKey}" AutomationProperties.Name="일시정지 · 재개 키"/>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <TextBlock Text="창 표시 · 숨기기" VerticalAlignment="Center"/>
-                                <ComboBox Style="{StaticResource Shortcut}" SelectedItem="{Binding WindowKey}" AutomationProperties.Name="창 표시 · 숨기기 키"/>
-                            </Grid>
-                            <TextBlock Text="{Binding KeyWarning}" Foreground="{StaticResource Error}" TextWrapping="Wrap"/>
+                            <UniformGrid Columns="2" Margin="-5,0,-5,-5">
+                                <StackPanel Margin="5,0,5,6">
+                                    <TextBlock Text="시작 · 중지" Foreground="{StaticResource Muted}" Margin="0,0,0,3"/>
+                                    <ComboBox Style="{StaticResource Shortcut}" SelectedItem="{Binding ToggleKey}" AutomationProperties.Name="시작 · 중지 키"/>
+                                </StackPanel>
+                                <StackPanel Margin="5,0,5,6">
+                                    <TextBlock Text="좌표 기록" Foreground="{StaticResource Muted}" Margin="0,0,0,3"/>
+                                    <ComboBox Style="{StaticResource Shortcut}" SelectedItem="{Binding RecordKey}" AutomationProperties.Name="좌표 기록 키"/>
+                                </StackPanel>
+                                <StackPanel Margin="5,0,5,6">
+                                    <TextBlock Text="일시정지 · 재개" Foreground="{StaticResource Muted}" Margin="0,0,0,3"/>
+                                    <ComboBox Style="{StaticResource Shortcut}" SelectedItem="{Binding PauseKey}" AutomationProperties.Name="일시정지 · 재개 키"/>
+                                </StackPanel>
+                                <StackPanel Margin="5,0,5,6">
+                                    <TextBlock Text="창 표시 · 숨기기" Foreground="{StaticResource Muted}" Margin="0,0,0,3"/>
+                                    <ComboBox Style="{StaticResource Shortcut}" SelectedItem="{Binding WindowKey}" AutomationProperties.Name="창 표시 · 숨기기 키"/>
+                                </StackPanel>
+                            </UniformGrid>
+                            <TextBlock Text="{Binding KeyWarning}" Foreground="{StaticResource Error}" TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding KeyWarning}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                             <Border Background="#352229" CornerRadius="5" Padding="9,6" Margin="0,5,0,0" TextElement.Foreground="{StaticResource Error}">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Text="Ctrl + F12" FontWeight="SemiBold"/>
@@ -83,15 +93,16 @@
                             </Border>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource Panel}">
+                    <Border Style="{StaticResource Panel}" Padding="10,8">
                         <StackPanel>
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Right" x:Name="VersionText" Foreground="{StaticResource Muted}"/>
+                                <TextBlock DockPanel.Dock="Right" x:Name="UpdateStatus" Foreground="{StaticResource Blue}" Margin="9,0,0,0" VerticalAlignment="Center" FontSize="12"/>
+                                <TextBlock DockPanel.Dock="Right" x:Name="VersionText" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}"/>
                                 <TextBlock Text="&#xE895;" Style="{StaticResource SectionIcon}"/>
                                 <TextBlock Text="업데이트" Style="{StaticResource Heading}"/>
                             </DockPanel>
                             <DockPanel Margin="0,8,0,0">
-                                <Button DockPanel.Dock="Right" x:Name="UpdateButton" MinWidth="112" Height="30"
+                                <Button DockPanel.Dock="Right" x:Name="UpdateButton" Width="100" Height="30" Content="업데이트 확인"
                                         Click="CheckUpdate" ToolTip="GitHub 최신 정식 버전 확인"/>
                                 <CheckBox IsChecked="{Binding CheckUpdates}" Content="시작할 때 새 버전 확인" VerticalAlignment="Center"/>
                             </DockPanel>

@@ -25,7 +25,7 @@ public sealed partial class MainViewModel
     public string EmergencyText => keys?.Has(Hotkey.Emergency) == true ? "긴급 정지" : "긴급 정지 사용 불가";
     public string KeyHint => $"F{ToggleKey} 시작·중지   F{RecordKey} 기록   F{PauseKey} 일시정지·재개   F{WindowKey} 창 표시·숨기기";
     public string? KeyWarning => keys?.Warning;
-    private string? BlockReason => ValidationError ?? (PositionIndex != 0 && Points.Length == 0 ? "등록된 좌표가 없습니다" : null)
+    private string? BlockReason => ValidationError ?? (PositionIndex != 0 && Points.Length == 0 ? $"F{RecordKey} 또는 목록 편집으로 좌표를 추가하세요" : null)
         ?? (keys is { CanStart: false } ? KeyWarning ?? "정지 키를 확인하세요" : null);
     public bool CanToggle => !Idle || (CanConfigure && keys?.CanStart == true && BlockReason is null);
     public bool HasError => failure != null || BlockReason != null || KeyWarning != null;

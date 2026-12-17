@@ -75,7 +75,7 @@ public partial class MainWindow : Window
     }
 
     private SettingsWindow? settingsDialog;
-    private string updateLabel = "업데이트 확인";
+    private string updateLabel = "확인 전";
 
     private void OpenSettings(object sender, RoutedEventArgs e)
     {
@@ -100,7 +100,7 @@ public partial class MainWindow : Window
         if (checking || closing) return;
         checking = true;
         settingsDialog?.SetUpdateState(true, updateLabel);
-        string label = "업데이트 확인";
+        string label = "확인 전";
         try
         {
             var release = await Task.Run(() => ReleaseClient.LatestAsync(lifetime.Token));
@@ -110,7 +110,7 @@ public partial class MainWindow : Window
                 label = "최신 버전입니다";
                 return;
             }
-            label = $"v{release.Version} 설치";
+            label = $"새 버전 v{release.Version}";
             if ((settingsDialog == null && !model.CanConfigure) || !IsVisible || WindowState == WindowState.Minimized) return;
             model.SetEditing(true);
             try
@@ -129,7 +129,7 @@ public partial class MainWindow : Window
         }
         catch (Exception)
         {
-            label = "확인 실패 · 다시 시도";
+            label = "확인 실패";
             if (!closing && manual && settingsDialog != null)
                 MessageBox.Show(settingsDialog, "공식 릴리스 정보를 확인할 수 없습니다. 잠시 후 다시 시도하세요.");
         }
@@ -164,7 +164,7 @@ public partial class MainWindow : Window
             }
             if (closing) return;
             if (index >= 0) model.ChangePreset("select", index: index);
-            else new PresetWindow(model, create) { Owner = this }.ShowDialog();
+            else new PresetWindow(model, create, save.FlushAsync) { Owner = this }.ShowDialog();
         }
         finally
         {
@@ -180,7 +180,11 @@ public partial class MainWindow : Window
         {
             var area = CoordinateRecorder.CursorMonitor();
             recorder = new RecorderWindow(model, area);
-            recorder.Closed += (_, _) => recorder = null;
+            recorder.Closed += (_, _) =>
+            {
+                recorder = null;
+                SetVisible(true);
+            };
             recorder.Begin();
         }
         catch (InvalidOperationException ex)

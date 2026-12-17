@@ -16,7 +16,7 @@
                 </StackPanel>
             </DockPanel>
             <DockPanel>
-                <Button DockPanel.Dock="Right" Width="123" Background="#B62E47" Click="End"
+                <Button DockPanel.Dock="Right" Width="123" AutomationProperties.AutomationId="EndRecording" Background="#B62E47" Click="End"
                         ToolTip="기록을 종료하고 좌표를 저장합니다.">
                     <TextBlock Text="{Binding RecordKey, StringFormat='■  기록 종료   F{0}'}" FontWeight="SemiBold"/>
                 </Button>

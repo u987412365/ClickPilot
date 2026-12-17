@@ -27,6 +27,12 @@ dotnet --info
 | 전역 키와 입력 | [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에서 등록 결과와 실행 가능 여부를 관리합니다. [HotkeyRegistry.cs](src/ClickPilot/Interop/HotkeyRegistry.cs)와 [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)가 Win32를 호출합니다. 창에서 WM_HOTKEY를 수신하고 닫기 전에 실행 종료와 저장을 기다립니다. |
 | 위치와 옵션 | [WindowPlacement.cs](src/ClickPilot/Interop/WindowPlacement.cs)가 화면 밖 창 위치를 보정합니다. 기존 형식 버전 1에 일반 단축키, 시작 대기(기본 3초), 프리셋별 커서 고정을 추가했습니다. 실행 상태는 저장하지 않습니다. |
 
+## v0.6.0 구현
+
+- [MainWindow.xaml.cs](src/ClickPilot/Views/MainWindow.xaml.cs)에서 기록 창이 닫히면 창을 복원하고 활성화를 요청합니다. 앱 종료 중에는 복원하지 않습니다.
+- [SettingsWindow.xaml](src/ClickPilot/Views/SettingsWindow.xaml)의 두 열 단축키와 버전 상태, [PresetWindow.xaml](src/ClickPilot/Views/PresetWindow.xaml)의 선택 목록, [PointEditorWindow.xaml](src/ClickPilot/Views/PointEditorWindow.xaml)의 좌표 열을 추가했습니다. 창 테두리와 목록 스타일은 Theme.xaml에서 공유합니다.
+- [Verify-Recording.ps1](tests/Verify-Recording.ps1)에서 창 크기와 보조 창 열기·닫기, 숨김 및 최소화 상태에서 기록 종료 후 창 복원을 검사합니다.
+
 ## v0.5.0 구현
 
 - [SettingsWindow.xaml](src/ClickPilot/Views/SettingsWindow.xaml)은 메인 창과 같은 ViewModel을 사용합니다. 창이 열려 있는 동안 일반 전역 키를 차단하고 저장 및 업데이트 상태를 표시합니다.

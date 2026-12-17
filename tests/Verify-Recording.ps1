@@ -14,6 +14,8 @@ public static class CursorProbe {
     [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr handle);
     [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowW(string cls, string title);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hwnd);
     public static int Hotspot() {
         Info info;
         if (!GetIconInfo(LoadCursorW(IntPtr.Zero, (IntPtr)32512), out info)) throw new InvalidOperationException();
@@ -37,21 +39,47 @@ function Invoke-Button($Window, $Name) {
     $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 $main = $App.MainWindowHandle
-Invoke-Button ([Windows.Automation.AutomationElement]::FromHandle($main)) 'OpenSettings'
-function Find-Settings {
-    $handle = [CursorProbe]::FindWindowW([NullString]::Value, 'ClickPilot 설정')
-    if ($handle -ne [IntPtr]::Zero) { return [Windows.Automation.AutomationElement]::FromHandle($handle) }
+function Find-Dialog([string]$Title) {
+    $handle = [CursorProbe]::FindWindowW([NullString]::Value, $Title)
+    if ($handle -ne [IntPtr]::Zero -and [CursorProbe]::IsWindowVisible($handle)) {
+        return [Windows.Automation.AutomationElement]::FromHandle($handle)
+    }
 }
-Wait-Condition { Find-Settings } '설정 창 열기 실패'
-Invoke-Button (Find-Settings) 'CloseSettings'
-Wait-Condition { !(Find-Settings) } '설정 창 닫기 실패'
-Write-Output '독립 설정 창 열기 및 닫기 성공'
+foreach ($dialog in @(
+    @{Open='OpenSettings'; Title='ClickPilot 설정'; Close='CloseSettings'},
+    @{Open='ManagePresets'; Title='프리셋 관리'; Close='ClosePreset'},
+    @{Open='NewPreset'; Title='새 프리셋'; Close='ClosePreset'},
+    @{Open='EditPoints'; Title='좌표 목록 편집'; Close='ClosePoints'}
+)) {
+    $owner = [Windows.Automation.AutomationElement]::FromHandle($main)
+    Wait-Condition { $owner.Current.IsEnabled } '메인 창 활성화 실패'
+    Invoke-Button $owner $dialog.Open
+    Wait-Condition { Find-Dialog $dialog.Title } "$($dialog.Title) 열기 실패"
+    $window = Find-Dialog $dialog.Title
+    if ($dialog.Open -eq 'OpenSettings') {
+        $bounds = $window.Current.BoundingRectangle
+        $outer = $owner.Current.BoundingRectangle
+        if ($bounds.Width -ge $outer.Width -or $bounds.Height -ge $outer.Height) { throw '설정 창 크기 확인 실패' }
+    }
+    Invoke-Button $window $dialog.Close
+    Wait-Condition { !(Find-Dialog $dialog.Title) } "$($dialog.Title) 닫기 실패"
+    Write-Output "$($dialog.Title) 열기 및 닫기 성공"
+}
 $before = [CursorProbe]::Hotspot()
-if (![CursorProbe]::PostMessageW($main, 0x312, 5, 0)) { throw '기록 시작 명령 실패' }
-try {
+foreach ($mode in @('숨김', '최소화')) {
+    if ($mode -eq '숨김') {
+        if (![CursorProbe]::PostMessageW($main, 0x312, 3, 0)) { throw '숨김 명령 실패' }
+        Wait-Condition { ![CursorProbe]::IsWindowVisible($main) } '메인 창 숨김 실패'
+    } else {
+        if (![CursorProbe]::PostMessageW($main, 0x112, 0xF020, 0)) { throw '최소화 명령 실패' }
+        Wait-Condition { [CursorProbe]::IsIconic($main) } '메인 창 최소화 실패'
+    }
+    if (![CursorProbe]::PostMessageW($main, 0x312, 5, 0)) { throw '기록 시작 명령 실패' }
     Wait-Condition { [CursorProbe]::Hotspot() -ge 16 } '원형 커서 적용 실패'
-} finally {
-    if (![CursorProbe]::PostMessageW($main, 0x312, 5, 0)) { throw '기록 종료 명령 실패' }
+    if ($mode -eq '숨김') {
+        Invoke-Button (Find-Dialog '좌표 기록') 'EndRecording'
+    } elseif (![CursorProbe]::PostMessageW($main, 0x312, 5, 0)) { throw '기록 종료 명령 실패' }
+    Wait-Condition { [CursorProbe]::Hotspot() -eq $before } '기본 커서 복원 실패'
+    Wait-Condition { [CursorProbe]::IsWindowVisible($main) -and ![CursorProbe]::IsIconic($main) } '메인 창 복원 실패'
+    Write-Output "$mode 상태에서 기록 종료 후 커서와 메인 창 복원 성공"
 }
-Wait-Condition { [CursorProbe]::Hotspot() -eq $before } '기본 커서 복원 실패'
-Write-Output '원형 커서 중심점 및 기록 종료 후 복원 확인 성공'

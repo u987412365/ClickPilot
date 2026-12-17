@@ -20,7 +20,7 @@ public partial class SettingsWindow : Window
     internal void SetUpdateState(bool checking, string label)
     {
         UpdateButton.IsEnabled = !checking;
-        UpdateButton.Content = checking ? "확인 중…" : label;
+        UpdateStatus.Text = checking ? "확인 중…" : label;
     }
 
     private void CheckUpdate(object sender, RoutedEventArgs e) => UpdateRequested?.Invoke();
