@@ -6,14 +6,14 @@ namespace ClickPilot.Services;
 internal interface IMouseInput
 {
     void Move(int x, int y);
-    void Click(int button, int clicks);
+    void Click(int button);
     void LockCursor();
     void Release();
 }
 
 internal readonly record struct ClickProgress(long Groups, TimeSpan Elapsed, TimeSpan Countdown, bool Paused);
 
-// 한 실행에 하나씩 생성한다. 입력 묶음과 상태 변경은 같은 잠금으로 직렬화한다.
+// 한 실행에 하나씩 생성한다. 클릭과 상태 변경은 같은 잠금으로 직렬화한다.
 internal sealed class ClickEngine(IMouseInput mouse, ClickPreset preset, int countdownSeconds)
 {
     private readonly object gate = new();
@@ -105,7 +105,7 @@ internal sealed class ClickEngine(IMouseInput mouse, ClickPreset preset, int cou
                                 mouse.LockCursor();
                                 locked = true;
                             }
-                            mouse.Click(point?.Button ?? preset.MouseButton, (point?.Method ?? preset.Method) + 1);
+                            mouse.Click(point?.Button ?? preset.MouseButton);
                             groups++;
                             if (preset.RepeatMode == 1 && groups >= preset.Count) break;
                             next = now + TimeSpan.FromMilliseconds(point?.DelayMs ?? preset.IntervalMilliseconds);

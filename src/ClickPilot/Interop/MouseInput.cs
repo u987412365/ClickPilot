@@ -48,7 +48,7 @@ internal sealed class MouseInput : IMouseInput
             throw new InvalidOperationException("대상 좌표로 이동하지 못했습니다.");
     }
 
-    private readonly Input[] batch = new Input[6];
+    private readonly Input[] batch = new Input[2];
     private bool locked;
     private uint pendingUp;
 
@@ -60,18 +60,14 @@ internal sealed class MouseInput : IMouseInput
         locked = true;
     }
 
-    public void Click(int button, int clicks)
+    public void Click(int button)
     {
         uint down = button switch { 0 => 0x02, 1 => 0x08, 2 => 0x20, _ => throw new ArgumentOutOfRangeException(nameof(button)) };
-        for (int i = 0; i < clicks * 2; i += 2)
-        {
-            batch[i].Mouse.Flags = down;
-            batch[i + 1].Mouse.Flags = down << 1;
-        }
-        // 누름과 해제를 한 번에 보낸다. 홀수 개만 들어간 경우에만 해제가 필요하다.
-        uint sent = SendInput((uint)clicks * 2, batch, Marshal.SizeOf<Input>());
-        if (sent % 2 != 0) pendingUp = down << 1;
-        if (sent != clicks * 2) throw Error("마우스 입력 실패");
+        batch[0].Mouse.Flags = down;
+        batch[1].Mouse.Flags = down << 1;
+        uint sent = SendInput(2, batch, Marshal.SizeOf<Input>());
+        if (sent == 1) pendingUp = down << 1;
+        if (sent != 2) throw Error("마우스 입력 실패");
     }
 
     public void Release()

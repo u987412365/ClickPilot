@@ -9,14 +9,14 @@ public sealed class CoordinateTests
     private sealed class Mouse : IMouseInput
     {
         public readonly List<(int, int)> Positions = [];
-        public readonly List<(int, int)> Clicks = [];
+        public readonly List<int> Clicks = [];
         public bool Locked;
         public void Move(int x, int y)
         {
             Assert.False(Locked);
             Positions.Add((x, y));
         }
-        public void Click(int button, int clicks) => Clicks.Add((button, clicks));
+        public void Click(int button) => Clicks.Add(button);
         public void LockCursor() => Locked = true;
         public void Release() => Locked = false;
     }
@@ -38,13 +38,13 @@ public sealed class CoordinateTests
         var mouse = new Mouse();
         var preset = new ClickPreset
         {
-            Points = [new(-100, 10, 1, 2, 15), new(80, 100)], Count = 3,
+            Points = [new(-100, 10, 1, 15), new(80, 100)], Count = 3,
             IntervalMilliseconds = 5, PositionMode = mode, LockCursor = true
         };
         var engine = new ClickEngine(mouse, preset, 0);
         await engine.RunAsync().WaitAsync(TimeSpan.FromSeconds(3));
         Assert.Equal(new[] { (-100, 10), mode == 1 ? (-100, 10) : (80, 100), (-100, 10) }, mouse.Positions);
-        Assert.Equal(new[] { (1, 3), mode == 1 ? (1, 3) : (0, 1), (1, 3) }, mouse.Clicks);
+        Assert.Equal(new[] { 1, mode == 1 ? 1 : 0, 1 }, mouse.Clicks);
         Assert.False(mouse.Locked);
         Assert.True(engine.Progress.Elapsed.TotalMilliseconds >= 20);
     }

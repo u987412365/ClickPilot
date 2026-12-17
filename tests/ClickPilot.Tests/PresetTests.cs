@@ -19,16 +19,16 @@ public sealed class PresetTests
     public void PointColumnsDistinguishDefaultsFromOverrides()
     {
         var point = new ClickPoint(-40, 15);
-        Assert.Equal(("기본", "기본", "기본 간격"), (point.ButtonLabel, point.MethodLabel, point.DelayLabel));
-        point = point with { Button = 2, Method = 1, DelayMs = 1500 };
-        Assert.Equal(("가운데", "더블", "1500"), (point.ButtonLabel, point.MethodLabel, point.DelayLabel));
+        Assert.Equal(("기본", "기본 간격"), (point.ButtonLabel, point.DelayLabel));
+        point = point with { Button = 2, DelayMs = 1500 };
+        Assert.Equal(("가운데", "1500"), (point.ButtonLabel, point.DelayLabel));
     }
 
     [Fact]
     public void CopyKeepsIndependentCoordinatesAndInterval()
     {
         var vm = new MainViewModel();
-        vm.ReplacePoints([new(-100, 220, 1, 1, 700)]);
+        vm.ReplacePoints([new(-100, 220, 1, 700)]);
         vm.Seconds.Text = "9";
         vm.ChangePreset("copy", "두 번째");
         var snapshot = vm.CaptureCatalog();

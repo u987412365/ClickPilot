@@ -23,9 +23,16 @@ dotnet --info
 | 메인 화면 | [MainWindow.xaml](src/ClickPilot/Views/MainWindow.xaml)과 [Theme.xaml](src/ClickPilot/Resources/Theme.xaml)에 420×560 DIP 다크 테마를 구현했습니다. 시작·중지 버튼과 톱니바퀴 설정을 연결했습니다. 기록·목록 편집은 클릭 실행 중 비활성화됩니다. |
 | 입력과 계산 | [MainViewModel.cs](src/ClickPilot/ViewModels/MainViewModel.cs), [NumberField.cs](src/ClickPilot/ViewModels/NumberField.cs), [ClickInterval.cs](src/ClickPilot/Models/ClickInterval.cs)에서 선택 상태, 숫자 검증, 예상 CPS를 처리합니다. |
 | 저장과 복구 | [UserData.cs](src/ClickPilot/Models/UserData.cs)는 설정 형식 1과 프리셋 형식 1·2를 읽습니다. 프리셋은 버전 2로 저장합니다. [AutoSave.cs](src/ClickPilot/Services/AutoSave.cs)는 180ms 동안 변경을 모으고 쓰기 순서를 보장합니다. [UserDataStore.cs](src/ClickPilot/Services/UserDataStore.cs)와 [JsonStore.cs](src/ClickPilot/Services/JsonStore.cs)가 파일별 교체와 백업 복구를 담당합니다. |
-| 실행과 표시 | [ClickEngine.cs](src/ClickPilot/Services/ClickEngine.cs)가 Stopwatch와 취소 가능한 대기로 묶음 단위 반복을 처리합니다. [MainViewModel.Execution.cs](src/ClickPilot/ViewModels/MainViewModel.Execution.cs)가 시작 검증, 진행 표시, 숨김·복원, 정지를 담당합니다. |
+| 실행과 표시 | [ClickEngine.cs](src/ClickPilot/Services/ClickEngine.cs)가 Stopwatch와 취소 가능한 대기로 반복당 단일 클릭을 처리합니다. [MainViewModel.Execution.cs](src/ClickPilot/ViewModels/MainViewModel.Execution.cs)가 시작 검증, 진행 표시, 숨김·복원, 정지를 담당합니다. |
 | 전역 키와 입력 | [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에서 등록 결과와 실행 가능 여부를 관리합니다. [HotkeyRegistry.cs](src/ClickPilot/Interop/HotkeyRegistry.cs)와 [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)가 Win32를 호출합니다. 창에서 WM_HOTKEY를 수신하고 닫기 전에 실행 종료와 저장을 기다립니다. |
 | 위치와 옵션 | [WindowPlacement.cs](src/ClickPilot/Interop/WindowPlacement.cs)가 화면 밖 창 위치를 보정합니다. 기존 형식 버전 1에 일반 단축키, 시작 대기(기본 3초), 프리셋별 커서 고정을 추가했습니다. 실행 상태는 저장하지 않습니다. |
+
+## v0.7.0 구현
+
+- 사용자 요청에 따라 기존 클릭 방식 선택과 배수 입력을 제거했습니다. [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)는 반복당 누름·해제 한 쌍을 전송합니다. 이전 파일의 method 속성은 무시하며 프리셋을 다시 쓸 때 제외합니다.
+- [CoordinatePreview.cs](src/ClickPilot/Views/CoordinatePreview.cs)는 모니터별로 번호를 표시하고 7초, Esc 또는 미리보기 클릭 시 닫습니다. [PreviewLayout.cs](src/ClickPilot/Models/PreviewLayout.cs)에서 좌표가 겹치면 번호를 옮기고 원래 지점을 선으로 연결합니다. 화면 밖이거나 빈자리를 찾지 못하면 종료 후 누락 개수를 알립니다.
+- 메인 창 제목의 버전은 실행 중인 어셈블리에서 가져옵니다. 공개 README는 다운로드와 기본 사용법 중심으로 개편했습니다.
+- Debian 13 / .NET SDK 10.0.405에서 Debug·Release 교차 빌드와 테스트 61건이 통과했습니다. 음수 원점 및 배율별 번호 배치, 이전 설정 복원과 단일 클릭을 포함합니다.
 
 ## v0.6.0 구현
 
@@ -38,7 +45,7 @@ dotnet --info
 - [릴리스 실행](https://github.com/u987412365/ClickPilot/actions/runs/50054016103)과 태그는 [08dcfed](https://github.com/u987412365/ClickPilot/commit/08dcfedf369bea896f4d91c09e9c355e687f6bf6)를 가리킵니다. Debian 13 교차 빌드와 Windows Debug·Release 빌드 각각 경고·오류 0건, 테스트 56건 통과를 확인했습니다.
 - Windows에서 설정 창의 상대 크기, 설정·프리셋 관리·새 프리셋·좌표 편집 창 열기와 닫기, 숨김 상태에서 종료 버튼 및 최소화 상태에서 기록 단축키 메시지에 의한 메인 창·커서 복원, 동일 버전 교체와 재시작 및 설정 유지가 통과했습니다.
 - 정식 Latest의 [ClickPilot.exe](https://github.com/u987412365/ClickPilot/releases/download/v0.6.0/ClickPilot.exe) 한 개(140,342,290바이트)를 확인했습니다. 워크플로와 GitHub 및 다시 받은 `artifacts/github-v0.6.0/ClickPilot.exe`의 SHA-256은 모두 `3df178275ad0184d4348ccab9311c3b1ac46554a30894ca7ae941ba5335b2db4`입니다.
-- 대화형 Windows 환경에서 배율별 + 기호 정렬, 실제 키 입력, 다른 앱에서의 전경 전환, v0.5.0에서 직접 업데이트는 미확인입니다. 다음 후보는 클릭 없이 전체 좌표를 번호순으로 표시하는 미리보기입니다.
+- 대화형 Windows 환경에서 배율별 + 기호 정렬, 실제 키 입력, 다른 앱에서의 전경 전환, v0.5.0에서 직접 업데이트는 미확인입니다.
 
 ## v0.5.0 구현
 
@@ -67,7 +74,7 @@ dotnet --info
 
 ## 이후 릴리스 운영
 
-- [릴리스 워크플로](.github/workflows/release.yml)는 `main`에서 수동으로 실행합니다. [README.md](README.md)의 배포 절차를 따릅니다. 기본 검증 명령은 `gh workflow run release.yml --ref main -f publish=false`입니다.
+- [릴리스 워크플로](.github/workflows/release.yml)는 `main`에서 수동으로 실행합니다. 프로젝트와 매니페스트 버전을 맞추고 변경 내역을 반영합니다. 공개 버전은 Latest보다 높아야 하며 같은 태그와 릴리스가 없어야 합니다. 기본 검증 명령은 `gh workflow run release.yml --ref main -f publish=false`입니다.
 - 빌드 작업은 읽기 전용입니다. 릴리스 작업에서만 기본 GitHub 토큰에 `contents: write` 권한을 부여합니다. 별도 PAT나 배포 브랜치는 필요하지 않습니다.
 - 공개 요청이 있을 때만 `publish=true`와 한국어 `notes`를 지정합니다. 공개 중 실패하면 같은 버전의 초안이 남을 수 있습니다. 재시도 전 실행 로그와 해당 초안의 대상 커밋·자산을 확인하세요.
 
@@ -113,7 +120,7 @@ dotnet publish src/ClickPilot -c Release -r win-x64 -p:EnableWindowsTargeting=tr
 ## 다음 작업
 
 1. **Windows 대화형 동작은 미확인입니다.** GitHub Windows 러너에서는 빌드와 자동 테스트만 실행했습니다. Windows 10·11 x64에서 [README.md](README.md)의 빌드와 테스트를 다시 실행하고 격리한 LOCALAPPDATA와 전용 테스트 창을 사용하세요. 다른 앱에서 F3 또는 Ctrl+F12를 먼저 등록해 시작 차단을 확인하고, F6 충돌 시 자동 숨김 방지와 종료 후 키 재등록도 확인합니다.
-2. 실제 단일·더블·트리플 입력 수, 버튼 종류, 백그라운드 단축키, 긴 간격·시작 대기 중 긴급 정지, 일시정지 중 입력 0건, 커서와 버튼 해제, 숨김·복원, 설정 변경 직후 종료·재실행을 확인합니다. 특히 Ctrl+F12는 Windows 디버거 예약 키와 충돌할 수 있습니다. 단일 EXE의 .NET 미설치 PC 실행, 혼합 DPI에서의 화면 배치도 미확인입니다.
+2. 실제 반복당 단일 입력 수, 버튼 종류, 백그라운드 단축키, 긴 간격·시작 대기 중 긴급 정지, 일시정지 중 입력 0건, 커서와 버튼 해제, 숨김·복원, 설정 변경 직후 종료·재실행을 확인합니다. 특히 Ctrl+F12는 Windows 디버거 예약 키와 충돌할 수 있습니다. 단일 EXE의 .NET 미설치 PC 실행, 혼합 DPI에서의 화면 배치도 미확인입니다.
 3. 실제 Windows에서 F4 기록 창을 이동한 뒤 닫고 다른 모니터에서 다시 열어 작업 영역 중앙 배치, 커서 유지, 자체 창 조작 제외, 종료 후 감시 해제를 확인합니다. 음수 원점과 100·125·150·200% 혼합 DPI, 화면 밖 좌표 차단과 편집·미리보기도 확인합니다.
 4. 프리셋 전환·복제·재시작, 원형 커서의 배율별 표시와 메인 앱 강제 종료 후 복원, 새 버전 감지와 복구를 대화형 환경에서 확인합니다. 이후 프리셋 가져오기·내보내기, 미니 모드와 트레이를 검토합니다.
 

@@ -173,6 +173,14 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void PreviewAll(object sender, RoutedEventArgs e)
+    {
+        if (!model.CanConfigure || closing) return;
+        model.SetEditing(true);
+        try { await CoordinatePreview.ShowAsync(this, model.Points); }
+        finally { model.SetEditing(false); }
+    }
+
     private void Record(bool start)
     {
         if (!start) { recorder?.Close(); return; }

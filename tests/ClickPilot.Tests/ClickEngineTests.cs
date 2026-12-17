@@ -7,31 +7,31 @@ public sealed class ClickEngineTests
 {
     private sealed class Mouse : IMouseInput
     {
-        public readonly List<(int, int)> Sent = [];
+        public readonly List<int> Sent = [];
         public readonly TaskCompletionSource First = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public bool Locked, Released, Fail;
         public void LockCursor() => Locked = true;
         public void Release() { Released = true; Locked = false; }
         public void Move(int x, int y) => throw new InvalidOperationException();
-        public void Click(int button, int clicks)
+        public void Click(int button)
         {
             if (Fail) throw new InvalidOperationException();
-            Sent.Add((button, clicks));
+            Sent.Add(button);
             First.TrySetResult();
         }
     }
 
     [Theory]
-    [InlineData(0, 0)]
-    [InlineData(1, 1)]
-    [InlineData(2, 2)]
-    public async Task CountsGroups(int button, int method)
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task SendsOneClickPerRepeat(int button)
     {
         var mouse = new Mouse();
-        var engine = new ClickEngine(mouse, new() { MouseButton = button, Method = method, Count = 3, IntervalMilliseconds = 5 }, 0);
+        var engine = new ClickEngine(mouse, new() { MouseButton = button, Count = 3, IntervalMilliseconds = 5 }, 0);
         await engine.RunAsync().WaitAsync(TimeSpan.FromSeconds(3));
         Assert.Equal(3, engine.Progress.Groups);
-        Assert.Equal(Enumerable.Repeat((button, method + 1), 3), mouse.Sent);
+        Assert.Equal(Enumerable.Repeat(button, 3), mouse.Sent);
         Assert.True(mouse.Released);
     }
 

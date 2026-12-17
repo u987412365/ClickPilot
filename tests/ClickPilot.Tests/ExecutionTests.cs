@@ -18,7 +18,7 @@ public sealed class ExecutionTests
         public int Groups;
         public bool Released;
         public void Move(int x, int y) => throw new InvalidOperationException();
-        public void Click(int button, int clicks) => Groups++;
+        public void Click(int button) => Groups++;
         public void LockCursor() { }
         public void Release() => Released = true;
     }

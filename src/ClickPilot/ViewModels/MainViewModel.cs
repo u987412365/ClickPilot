@@ -6,8 +6,8 @@ namespace ClickPilot.ViewModels;
 
 public sealed partial class MainViewModel : INotifyPropertyChanged
 {
+    public string VersionLabel => $"현재 버전 v{Services.ReleaseClient.Current.ToString(3)}";
     public string[] Buttons { get; } = ["왼쪽 버튼", "오른쪽 버튼", "가운데 버튼"];
-    public string[] Methods { get; } = ["단일 클릭", "더블 클릭", "트리플 클릭"];
     public string[] Modes { get; } = ["무한", "횟수", "시간"];
     public string[] Positions { get; } = ["현재 커서", "고정 좌표", "다중 좌표"];
     public int MouseButtonIndex { get; set => Change(ref field, value); }
@@ -26,11 +26,6 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public NumberField Milliseconds { get; } = new("밀리초", "ms", 500, 0, 999);
     public NumberField Count { get; } = new("반복 횟수", "회", 30, 1, 999999);
     public NumberField Duration { get; } = new("반복 시간", "초", 60, 1, 999999);
-    public int MethodIndex
-    {
-        get;
-        set { if (Change(ref field, value)) Refresh(); }
-    }
     public int ModeIndex
     {
         get;
@@ -42,10 +37,10 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         Hours.Value is int h && Minutes.Value is int m && Seconds.Value is int s && Milliseconds.Value is int ms
             ? new(h, m, s, ms) : null;
     public string Rate => Interval is { TotalMilliseconds: > 0 } interval
-        ? FormatRate(ExpectedRate(interval.TotalMilliseconds, false)) + " CPS" : "— CPS";
+        ? FormatRate(ExpectedRate(interval.TotalMilliseconds)) + " CPS" : "— CPS";
     private static string FormatRate(double rate) => rate < 0.01 ? "< 0.01" : rate.ToString("F2");
     public string RateHint => Interval is { TotalMilliseconds: > 0 } interval
-        ? $"초당 {FormatRate(ExpectedRate(interval.TotalMilliseconds, true))}회 반복 · 예상 평균"
+        ? $"초당 {FormatRate(ExpectedRate(interval.TotalMilliseconds))}회 반복 · 예상 평균"
         : "유효한 간격을 입력하세요.";
     private bool DuplicateKeys => new[] { ToggleKey, RecordKey, PauseKey, WindowKey }.Distinct().Count() != 4;
     internal bool HasInvalidInput => ValidationError is not null || DuplicateKeys;
@@ -117,7 +112,6 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         Notify(nameof(Points), nameof(PointCount));
         LockCursor = preset.LockCursor;
         MouseButtonIndex = preset.MouseButton;
-        MethodIndex = preset.Method;
         ModeIndex = preset.RepeatMode;
         PositionIndex = preset.PositionMode;
         var interval = TimeSpan.FromMilliseconds(preset.IntervalMilliseconds);
@@ -149,7 +143,6 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         Points = Points,
         LockCursor = LockCursor,
         MouseButton = MouseButtonIndex,
-        Method = MethodIndex,
         RepeatMode = ModeIndex,
         PositionMode = PositionIndex,
         IntervalMilliseconds = Interval is { TotalMilliseconds: > 0 } valid

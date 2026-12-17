@@ -33,9 +33,12 @@ function Wait-Condition([scriptblock]$Test, [string]$Message) {
     }
     throw $Message
 }
-function Invoke-Button($Window, $Name) {
+function Find-Control($Window, $Name) {
     $query = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty, $Name)
-    $button = $Window.FindFirst([Windows.Automation.TreeScope]::Descendants, $query)
+    return $Window.FindFirst([Windows.Automation.TreeScope]::Descendants, $query)
+}
+function Invoke-Button($Window, $Name) {
+    $button = Find-Control $Window $Name
     $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 $main = $App.MainWindowHandle
@@ -44,6 +47,18 @@ function Find-Dialog([string]$Title) {
     if ($handle -ne [IntPtr]::Zero -and [CursorProbe]::IsWindowVisible($handle)) {
         return [Windows.Automation.AutomationElement]::FromHandle($handle)
     }
+}
+function Test-Preview($Window, $Name) {
+    Invoke-Button $Window $Name
+    Wait-Condition { Find-Dialog '전체 좌표 미리보기' } '좌표 미리보기 시작 실패'
+    $overlay = Find-Dialog '전체 좌표 미리보기'
+    foreach ($index in 1..3) {
+        $marker = Find-Control $overlay "Marker$index"
+        if (!$marker -or $marker.Current.Name -ne "$index") { throw "미리보기 번호 $index 확인 실패" }
+    }
+    Wait-Condition { !(Find-Dialog '전체 좌표 미리보기') } '미리보기 자동 종료 실패'
+    Wait-Condition { $Window.Current.IsEnabled } '미리보기 후 복원 실패'
+    Write-Output "$Name 좌표 번호 3개 및 자동 종료 성공"
 }
 foreach ($dialog in @(
     @{Open='OpenSettings'; Title='ClickPilot 설정'; Close='CloseSettings'},
@@ -61,10 +76,23 @@ foreach ($dialog in @(
         $outer = $owner.Current.BoundingRectangle
         if ($bounds.Width -ge $outer.Width -or $bounds.Height -ge $outer.Height) { throw '설정 창 크기 확인 실패' }
     }
+    if ($dialog.Open -eq 'EditPoints') {
+        foreach ($x in @(90, 200, 90)) {
+            $inputX = Find-Control $window 'PointX'
+            $inputY = Find-Control $window 'PointY'
+            $inputX.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue("$x")
+            $inputY.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('100')
+            Invoke-Button $window 'AddPoint'
+            Start-Sleep -Milliseconds 150
+        }
+        Test-Preview $window 'PreviewEditor'
+    }
     Invoke-Button $window $dialog.Close
     Wait-Condition { !(Find-Dialog $dialog.Title) } "$($dialog.Title) 닫기 실패"
     Write-Output "$($dialog.Title) 열기 및 닫기 성공"
 }
+Wait-Condition { $owner.Current.IsEnabled } '메인 창 복원 실패'
+Test-Preview $owner 'PreviewAll'
 $before = [CursorProbe]::Hotspot()
 foreach ($mode in @('숨김', '최소화')) {
     if ($mode -eq '숨김') {

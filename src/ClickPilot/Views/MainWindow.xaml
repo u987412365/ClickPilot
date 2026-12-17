@@ -34,6 +34,7 @@
                     <StackPanel Orientation="Horizontal" Background="Transparent" MouseLeftButtonDown="DragTitle">
                         <Image Source="/Assets/ClickPilot.ico" Width="21" Height="21" RenderOptions.BitmapScalingMode="HighQuality"/>
                         <TextBlock Text="ClickPilot" Style="{StaticResource Heading}" FontSize="16" Margin="7,0"/>
+                        <TextBlock Text="{Binding VersionLabel}" Foreground="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="1,2,0,0"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -72,9 +73,14 @@
                             </StackPanel>
                             <Border Grid.Column="1" Width="1" Background="{StaticResource Line}" Margin="0,3"/>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Style="{StaticResource Heading}" Text="클릭 방식"/>
-                                <ComboBox ItemsSource="{Binding Methods}" SelectedIndex="{Binding MethodIndex}" Tag="&#xE8B0;"
-                                          Height="28" Margin="0,7,0,0" AutomationProperties.Name="클릭 방식"/>
+                                <TextBlock Style="{StaticResource Heading}" Text="좌표 순서"/>
+                                <Button Height="28" Margin="0,7,0,0" Click="PreviewAll" AutomationProperties.AutomationId="PreviewAll"
+                                        ToolTip="7초 동안 좌표에 번호 표시 · Esc 또는 클릭으로 닫기">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE7B3;" Style="{StaticResource Glyph}" Foreground="{StaticResource Blue}"/>
+                                        <TextBlock Text="전체 미리보기"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </Grid>
                         <Border Style="{StaticResource Rule}" Margin="0,9,0,8"/>

@@ -51,49 +51,49 @@
                 </Grid.Resources>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="1.4*"/>
-                    <ColumnDefinition Width="1.4*"/><ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="1.2*"/>
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="22"/><RowDefinition Height="30"/></Grid.RowDefinitions>
                 <TextBlock Text="X"/><TextBlock Grid.Column="1" Text="Y"/>
-                <TextBlock Grid.Column="2" Text="버튼"/><TextBlock Grid.Column="3" Text="클릭 방식"/>
-                <TextBlock Grid.Column="4" Text="대기(ms)"/>
-                <TextBox Grid.Row="1" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="X"/>
-                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Y"/>
+                <TextBlock Grid.Column="2" Text="버튼"/>
+                <TextBlock Grid.Column="3" Text="대기(ms)"/>
+                <TextBox Grid.Row="1" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="PointX" AutomationProperties.Name="X"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="PointY" AutomationProperties.Name="Y"/>
                 <ComboBox Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Buttons}" SelectedIndex="{Binding Button}"/>
-                <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding Methods}" SelectedIndex="{Binding Method}"/>
-                <TextBox Grid.Row="1" Grid.Column="4" Text="{Binding Delay, UpdateSourceTrigger=PropertyChanged}" ToolTip="비우면 메인 간격을 사용합니다."/>
+                <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding Delay, UpdateSourceTrigger=PropertyChanged}" ToolTip="비우면 메인 간격을 사용합니다."/>
             </Grid>
             <TextBlock Text="대기 시간을 비우면 메인 간격을 사용합니다." Foreground="{StaticResource Muted}" Margin="0,6"/>
             <UniformGrid Rows="1" Height="32" Margin="-3,0">
-                <Button Content="추가" Command="{Binding Edit}" CommandParameter="add" Background="{StaticResource Accent}"/>
+                <Button Content="추가" AutomationProperties.AutomationId="AddPoint" Command="{Binding Edit}" CommandParameter="add" Background="{StaticResource Accent}"/>
                 <Button Content="선택 항목 수정" Command="{Binding Edit}" CommandParameter="replace"/>
-                <Button Content="미리보기" Command="{Binding Edit}" CommandParameter="preview" ToolTip="클릭 없이 커서만 이동합니다."/>
+                <Button Content="위치로 이동" Command="{Binding Edit}" CommandParameter="preview" ToolTip="클릭 없이 커서만 이동합니다."/>
+                <Button Content="전체 미리보기" ToolTip="7초 동안 번호 표시 · Esc 또는 클릭으로 닫기" Click="PreviewAll" AutomationProperties.AutomationId="PreviewEditor"/>
                 <Button Content="닫기" IsCancel="True"/>
             </UniformGrid>
             <TextBlock Foreground="{StaticResource Error}" Height="22" Margin="0,4,0,0" Text="{Binding Error}"/>
         </StackPanel>
         <Border DockPanel.Dock="Top" Background="#242B35" Padding="9,6" CornerRadius="5,5,0,0" TextElement.Foreground="{StaticResource Muted}">
             <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="82"/><ColumnDefinition Width="82"/><ColumnDefinition Width="106"/><ColumnDefinition Width="106"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="X" TextAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="Y" TextAlignment="Center"/>
-                <TextBlock Grid.Column="2" Text="버튼" TextAlignment="Center"/>
-                <TextBlock Grid.Column="3" Text="클릭 방식" TextAlignment="Center"/>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="60"/><ColumnDefinition Width="98"/><ColumnDefinition Width="98"/><ColumnDefinition Width="120"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="순서" TextAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="X" TextAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="Y" TextAlignment="Center"/>
+                <TextBlock Grid.Column="3" Text="버튼" TextAlignment="Center"/>
                 <TextBlock Grid.Column="4" Text="대기(ms)" TextAlignment="Center"/>
             </Grid>
         </Border>
         <Grid>
-        <ListBox x:Name="Rows" BorderBrush="{StaticResource Line}" Padding="2" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="{StaticResource Field}" Foreground="White" ItemsSource="{Binding Points}" ItemContainerStyle="{StaticResource DialogItem}"
+        <ListBox x:Name="Rows" BorderBrush="{StaticResource Line}" Padding="2" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="{StaticResource Field}" Foreground="White" ItemsSource="{Binding Rows}" ItemContainerStyle="{StaticResource DialogItem}"
                  SelectedIndex="{Binding Index, Mode=TwoWay}" AutomationProperties.Name="등록된 좌표">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="82"/><ColumnDefinition Width="82"/><ColumnDefinition Width="106"/><ColumnDefinition Width="106"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding X}" TextAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Y}" TextAlignment="Center"/>
-                        <TextBlock Grid.Column="2" Text="{Binding ButtonLabel}" TextAlignment="Center"/>
-                        <TextBlock Grid.Column="3" Text="{Binding MethodLabel}" TextAlignment="Center"/>
-                        <TextBlock Grid.Column="4" Text="{Binding DelayLabel}" TextAlignment="Center"/>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="60"/><ColumnDefinition Width="98"/><ColumnDefinition Width="98"/><ColumnDefinition Width="120"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Number}" TextAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Point.X}" TextAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Point.Y}" TextAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="{Binding Point.ButtonLabel}" TextAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="{Binding Point.DelayLabel}" TextAlignment="Center"/>
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>

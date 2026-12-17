@@ -29,7 +29,6 @@ public sealed record ClickPreset
     public string Id { get; init; } = "default";
     public string Name { get; init; } = "기본 프리셋";
     public int MouseButton { get; init; }
-    public int Method { get; init; }
     public int IntervalMilliseconds { get; init; } = 1500;
     public int RepeatMode { get; init; } = 1;
     public int Count { get; init; } = 30;
@@ -51,7 +50,7 @@ public sealed record ClickPreset
 
     public bool IsValid() => ValidId(Id) && ValidName(Name) &&
         Points != null && Points.All(point => point != null && point.IsValid()) &&
-        MouseButton is >= 0 and <= 2 && Method is >= 0 and <= 2 && PositionMode is >= 0 and <= 2 &&
+        MouseButton is >= 0 and <= 2 && PositionMode is >= 0 and <= 2 &&
         RepeatMode is >= 0 and <= 2 && IntervalMilliseconds is > 0 and < 360_000_000 &&
         Count is >= 1 and <= 999999 && DurationSeconds is >= 1 and <= 999999;
 }

@@ -16,6 +16,9 @@ public partial class PointEditorWindow : Window
         if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed) DragMove();
     }
 
+    private async void PreviewAll(object sender, RoutedEventArgs e) =>
+        await CoordinatePreview.ShowAsync(this, ((PointEditor)DataContext).Points);
+
     private void Clear(object sender, RoutedEventArgs e)
     {
         if (MessageBox.Show(this, "등록된 좌표를 모두 삭제할까요?", Title, MessageBoxButton.YesNo,

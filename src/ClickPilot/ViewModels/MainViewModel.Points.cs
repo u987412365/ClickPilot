@@ -55,13 +55,9 @@ public sealed partial class MainViewModel
         _ => []
     };
 
-    private double ExpectedRate(int interval, bool groups)
-    {
-        if (PositionIndex == 0 || Points.Length == 0)
-            return 1000d * (groups ? 1 : MethodIndex + 1) / interval;
-        return 1000d * ActivePoints.Sum(p => groups ? 1d : (p.Method ?? MethodIndex) + 1d)
-            / ActivePoints.Sum(p => (double)(p.DelayMs ?? interval));
-    }
+    private double ExpectedRate(int interval) =>
+        PositionIndex == 0 || Points.Length == 0 ? 1000d / interval
+        : 1000d / ActivePoints.Average(p => (double)(p.DelayMs ?? interval));
 
     private double ExpectedSeconds(int gaps)
     {

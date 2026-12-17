@@ -15,7 +15,7 @@ public sealed class UserDataTests : IDisposable
     {
         var store = Open();
         var (settings, preset) = store.Load();
-        var changed = preset with { RepeatMode = 2, Count = 123, DurationSeconds = 234, Method = 2, IntervalMilliseconds = 500 };
+        var changed = preset with { RepeatMode = 2, Count = 123, DurationSeconds = 234, IntervalMilliseconds = 500 };
         Assert.True(store.Save(settings with { Pinned = true, ShowOnStop = false }, changed));
 
         var (options, restored) = Open().Load();
@@ -132,7 +132,7 @@ public sealed class UserDataTests : IDisposable
     {
         var store = Open();
         var (settings, preset) = store.Load();
-        ClickPoint[] points = [new(-70, 80, 1, 2, 100), new(1, 2)];
+        ClickPoint[] points = [new(-70, 80, 1, 100), new(1, 2)];
         Assert.True(store.Save(settings with { RecordKey = 10 }, preset with { PositionMode = 2, Points = points }));
         var (options, restored) = Open().Load();
         var next = new MainViewModel();

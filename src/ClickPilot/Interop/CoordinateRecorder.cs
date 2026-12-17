@@ -37,6 +37,24 @@ internal sealed class CoordinateRecorder(Action<ClickPoint> append) : IDisposabl
         return (point.X, point.Y);
     }
 
+    public static WorkArea? ScreenAt(int x, int y)
+    {
+        var handle = MonitorFromPoint(new Point { X = x, Y = y }, 0);
+        if (handle == 0) return null;
+        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (!GetMonitorInfo(handle, ref info)) throw new InvalidOperationException("모니터 정보를 읽을 수 없습니다.");
+        var rect = info.Monitor;
+        return new(rect.Left, rect.Top, rect.Right, rect.Bottom);
+    }
+
+    public static void CoverScreen(nint hwnd, WorkArea screen)
+    {
+        // 첫 이동으로 DPI가 바뀔 수 있으므로 물리 픽셀 크기를 다시 적용한다.
+        for (int i = 0; i < 2; i++)
+            if (!SetWindowPos(hwnd, -1, screen.Left, screen.Top, screen.Right - screen.Left,
+                screen.Bottom - screen.Top, 0x10)) throw new InvalidOperationException("미리보기 창을 배치할 수 없습니다.");
+    }
+
     public static WorkArea CursorMonitor()
     {
         var (x, y) = Cursor();
