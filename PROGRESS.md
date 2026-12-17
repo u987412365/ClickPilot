@@ -1,6 +1,6 @@
 # ClickPilot 개발 인수인계
 
-**GitHub Latest 공개 버전은 [v0.7.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.7.0)입니다.** 반복당 단일 클릭, 전체 좌표 번호 미리보기, 메인 창 버전 표시를 적용하고 공개 README를 개편했습니다.
+**첫 정식 버전 [v1.0.0](https://github.com/u987412365/ClickPilot/releases/tag/v1.0.0)을 GitHub Latest로 공개했습니다.** 메인 창에 버전만 표시하며 전체 미리보기 기본 키는 F7입니다.
 
 ## 새 세션에서 시작하기
 
@@ -32,6 +32,13 @@ dotnet --info
 - 메인 제목에는 실행 버전만 표시합니다. [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에 전체 미리보기 키를 추가하고 설정에서 변경·저장할 수 있도록 했습니다. 이전 설정에서 F7을 사용 중이면 기존 단축키와 겹치지 않는 키를 배정합니다.
 - 미리보기 키를 다시 누르거나 긴급 정지를 요청하면 미리보기가 닫힙니다. 숨김·최소화 상태에서는 별도 창으로 표시합니다. 실행·일시정지·기록 중에는 열리지 않습니다.
 - Debian 13, SDK 10.0.405에서 Debug·Release 교차 빌드 경고·오류 0건, 테스트 64건 통과와 단일 파일 게시를 확인했습니다.
+
+### v1.0.0 배포 확인
+
+- [Windows 검증과 릴리스](https://github.com/u987412365/ClickPilot/actions/runs/50090858709) 및 태그의 소스는 [fb88d39](https://github.com/u987412365/ClickPilot/commit/fb88d399ec50bce8cf6c21b6f90807eef338c829)입니다. Windows Debug·Release 빌드 경고·오류 0건, 테스트 64건 통과를 확인했습니다.
+- Windows 러너에서 메인 창의 v1.0.0 문구, 좌표 편집·숨김·최소화 상태의 미리보기 단축키 메시지로 열기 및 조기 종료, 기존 버튼과 자동 종료, 기록 후 복원, 동일 버전 EXE 교체·재시작과 설정 유지를 확인했습니다.
+- 정식 Latest의 [ClickPilot.exe](https://github.com/u987412365/ClickPilot/releases/download/v1.0.0/ClickPilot.exe) 한 개(140,354,578바이트)를 확인했습니다. 워크플로, GitHub 자산과 다시 내려받은 `artifacts/github-v1.0.0/ClickPilot.exe`의 SHA-256은 모두 `535dac88d5ef6566a52bb51e742ca8cf1b5cc8bfd28d38829394fbf68359dd8a`입니다.
+- 실제 물리 F7 입력과 타 앱 간 충돌, 혼합 배율 모니터에서의 표시, v0.7.0에서 앱 내 업데이트는 대화형 Windows 환경에서 확인이 필요합니다.
 
 ## v0.7.0 구현
 
