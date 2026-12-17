@@ -1,6 +1,6 @@
 # ClickPilot 개발 인수인계
 
-**GitHub Latest 공개 버전은 [v0.6.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.6.0)입니다.** 설정·프리셋·좌표 편집과 메인 화면을 개선하고 기록 종료 시 메인 창을 복원합니다.
+**GitHub Latest 공개 버전은 [v0.7.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.7.0)입니다.** 반복당 단일 클릭, 전체 좌표 번호 미리보기, 메인 창 버전 표시를 적용하고 공개 README를 개편했습니다.
 
 ## 새 세션에서 시작하기
 
@@ -33,6 +33,13 @@ dotnet --info
 - [CoordinatePreview.cs](src/ClickPilot/Views/CoordinatePreview.cs)는 모니터별로 번호를 표시하고 7초, Esc 또는 미리보기 클릭 시 닫습니다. [PreviewLayout.cs](src/ClickPilot/Models/PreviewLayout.cs)에서 좌표가 겹치면 번호를 옮기고 원래 지점을 선으로 연결합니다. 화면 밖이거나 빈자리를 찾지 못하면 종료 후 누락 개수를 알립니다.
 - 메인 창 제목의 버전은 실행 중인 어셈블리에서 가져옵니다. 공개 README는 다운로드와 기본 사용법 중심으로 개편했습니다.
 - Debian 13 / .NET SDK 10.0.405에서 Debug·Release 교차 빌드와 테스트 61건이 통과했습니다. 음수 원점 및 배율별 번호 배치, 이전 설정 복원과 단일 클릭을 포함합니다.
+
+### v0.7.0 배포 확인
+
+- [Windows 검증과 릴리스](https://github.com/u987412365/ClickPilot/actions/runs/50068570052) 및 태그의 소스는 [35cd6cf](https://github.com/u987412365/ClickPilot/commit/35cd6cf0b3a79d1445a145f47135499306fd7ec9)입니다. Windows Debug·Release 빌드 경고와 오류 0건, 테스트 61건 통과를 확인했습니다.
+- Windows 러너에서 중복 위치를 포함한 임시 좌표 3개를 입력하고 메인·편집 창에서 각각 번호 1~3과 7초 후 자동 종료를 확인했습니다. 기록 종료 시 메인 창과 커서 복원, 단일 파일 기동, 동일 버전 교체와 재시작, 설정 유지도 통과했습니다.
+- 정식 Latest의 [ClickPilot.exe](https://github.com/u987412365/ClickPilot/releases/download/v0.7.0/ClickPilot.exe) 한 개(140,354,578바이트)를 확인했습니다. 워크플로, GitHub 자산과 다시 내려받은 `artifacts/github-v0.7.0/ClickPilot.exe`의 SHA-256은 모두 `0e3c5172218401bb38bd65179b8f9ad124e21c6565a8fdf4c7b2f8af3bdb3296`입니다.
+- 혼합 배율 다중 모니터의 실제 픽셀 정렬, Esc·마우스 조기 종료, 물리 입력과 v0.6.0에서의 직접 업데이트는 대화형 환경에서 확인이 필요합니다.
 
 ## v0.6.0 구현
 
