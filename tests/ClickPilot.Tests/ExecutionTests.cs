@@ -23,6 +23,46 @@ public sealed class ExecutionTests
         public void Release() => Released = true;
     }
 
+    [Fact]
+    public async Task PreviewKeyCanBeChangedAndOnlyRunsWhenIdle()
+    {
+        var registry = new Registry();
+        var model = new MainViewModel();
+        var mouse = new Mouse();
+        model.Attach(new Hotkeys(registry), mouse);
+        int previews = 0;
+        model.PreviewRequested += () => previews++;
+        Assert.Equal((7, false), registry.Keys[Hotkey.Preview]);
+        model.Handle(Hotkey.Preview, false);
+        model.PreviewKey = 4;
+        Assert.Contains("중복", model.KeyWarning);
+        Assert.False(model.CanToggle);
+        model.PreviewKey = 10;
+        Assert.Equal((10, false), registry.Keys[Hotkey.Preview]);
+        model.Handle(Hotkey.Preview, true);
+        model.SetRecording(true);
+        model.Handle(Hotkey.Preview, true);
+        model.SetRecording(false);
+        model.Handle(Hotkey.Toggle, true);
+        model.Handle(Hotkey.Preview, false);
+        model.Handle(Hotkey.Pause, false);
+        model.Handle(Hotkey.Preview, false);
+        await model.StopAsync();
+        Assert.Equal(2, previews);
+        Assert.Equal(0, mouse.Groups);
+    }
+
+    [Fact]
+    public void UnavailablePreviewKeyDoesNotBlockStart()
+    {
+        var model = new MainViewModel();
+        model.Attach(new Hotkeys(new Registry(Hotkey.Preview)), new Mouse());
+        Assert.Contains("F7", model.KeyWarning);
+        Assert.True(model.CanToggle);
+        model.PreviewRequested += () => Assert.Fail("등록되지 않은 미리보기 키");
+        model.Handle(Hotkey.Preview, true);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

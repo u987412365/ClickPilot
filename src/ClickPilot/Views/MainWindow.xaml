@@ -34,7 +34,7 @@
                     <StackPanel Orientation="Horizontal" Background="Transparent" MouseLeftButtonDown="DragTitle">
                         <Image Source="/Assets/ClickPilot.ico" Width="21" Height="21" RenderOptions.BitmapScalingMode="HighQuality"/>
                         <TextBlock Text="ClickPilot" Style="{StaticResource Heading}" FontSize="16" Margin="7,0"/>
-                        <TextBlock Text="{Binding VersionLabel}" Foreground="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="1,2,0,0"/>
+                        <TextBlock Text="{Binding VersionLabel}" AutomationProperties.AutomationId="VersionLabel" Foreground="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="1,2,0,0"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -79,6 +79,7 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE7B3;" Style="{StaticResource Glyph}" Foreground="{StaticResource Blue}"/>
                                         <TextBlock Text="전체 미리보기"/>
+                                        <TextBlock Text="{Binding PreviewKey, StringFormat='F{0}'}" Margin="8,0,0,0" Foreground="{StaticResource Blue}"/>
                                     </StackPanel>
                                 </Button>
                             </StackPanel>

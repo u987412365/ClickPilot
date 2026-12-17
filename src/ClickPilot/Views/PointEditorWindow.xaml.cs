@@ -16,7 +16,9 @@ public partial class PointEditorWindow : Window
         if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed) DragMove();
     }
 
-    private async void PreviewAll(object sender, RoutedEventArgs e) =>
+    private void PreviewAll(object sender, RoutedEventArgs e) => ShowPreview();
+
+    internal async void ShowPreview() =>
         await CoordinatePreview.ShowAsync(this, ((PointEditor)DataContext).Points);
 
     private void Clear(object sender, RoutedEventArgs e)

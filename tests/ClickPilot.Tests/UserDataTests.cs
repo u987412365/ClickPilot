@@ -112,7 +112,7 @@ public sealed class UserDataTests : IDisposable
     {
         var store = Open();
         var (settings, preset) = store.Load();
-        var model = new MainViewModel { LockCursor = true, ToggleKey = 7, PauseKey = 8, WindowKey = 9 };
+        var model = new MainViewModel { LockCursor = true, ToggleKey = 7, PauseKey = 8, WindowKey = 9, PreviewKey = 11 };
         model.Countdown.Text = "12";
         var valid = model.CaptureSettings(settings);
         model.ToggleKey = 8;
@@ -122,9 +122,23 @@ public sealed class UserDataTests : IDisposable
         var next = new MainViewModel();
         next.Restore(options, restored);
         Assert.Equal((7, 8, 9), (next.ToggleKey, next.PauseKey, next.WindowKey));
+        Assert.Equal(11, next.PreviewKey);
         Assert.Equal(12, next.Countdown.Value);
         Assert.True(next.LockCursor);
         Assert.True(next.Idle);
+    }
+
+    [Fact]
+    public void LegacySettingsKeepExistingF7Assignment()
+    {
+        File.WriteAllText(PathOf("settings.json"), """{"toggleKey":7,"windowKey":8}""");
+        var (settings, preset) = Open().Load();
+        var model = new MainViewModel();
+        model.Restore(settings, preset);
+        Assert.Equal((7, 8, 9), (model.ToggleKey, model.WindowKey, model.PreviewKey));
+        Assert.False(model.HasInvalidInput);
+        Assert.False((settings with { PreviewKey = 12 }).IsValid());
+        Assert.Equal(9, model.CaptureSettings(settings).PreviewKey);
     }
 
     [Fact]

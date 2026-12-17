@@ -48,6 +48,20 @@ function Find-Dialog([string]$Title) {
         return [Windows.Automation.AutomationElement]::FromHandle($handle)
     }
 }
+function Test-PreviewHotkey {
+    if (![CursorProbe]::PostMessageW($main, 0x312, 6, 0)) { throw '미리보기 키 전달 실패' }
+    Wait-Condition { Find-Dialog '전체 좌표 미리보기' } '미리보기 키 시작 실패'
+    if (![CursorProbe]::PostMessageW($main, 0x312, 6, 0)) { throw '미리보기 종료 키 전달 실패' }
+    for ($i = 0; $i -lt 30; $i++) {
+        Start-Sleep -Milliseconds 100
+        if (!(Find-Dialog '전체 좌표 미리보기')) { Write-Output '미리보기 단축키 명령으로 시작 및 조기 종료 성공'; return }
+    }
+    throw '미리보기 키 조기 종료 실패'
+}
+$version = [Diagnostics.FileVersionInfo]::GetVersionInfo($App.Path).ProductVersion.Split('+')[0]
+$label = Find-Control ([Windows.Automation.AutomationElement]::FromHandle($main)) 'VersionLabel'
+if ($label.Current.Name -cne "v$version") { throw '메인 창 버전 표시 불일치' }
+Write-Output "메인 창 v$version 표시 확인 성공"
 function Test-Preview($Window, $Name) {
     Invoke-Button $Window $Name
     Wait-Condition { Find-Dialog '전체 좌표 미리보기' } '좌표 미리보기 시작 실패'
@@ -86,6 +100,7 @@ foreach ($dialog in @(
             Start-Sleep -Milliseconds 150
         }
         Test-Preview $window 'PreviewEditor'
+        Test-PreviewHotkey
     }
     Invoke-Button $window $dialog.Close
     Wait-Condition { !(Find-Dialog $dialog.Title) } "$($dialog.Title) 닫기 실패"
@@ -102,6 +117,9 @@ foreach ($mode in @('숨김', '최소화')) {
         if (![CursorProbe]::PostMessageW($main, 0x112, 0xF020, 0)) { throw '최소화 명령 실패' }
         Wait-Condition { [CursorProbe]::IsIconic($main) } '메인 창 최소화 실패'
     }
+    Test-PreviewHotkey
+    if ($mode -eq '숨김' -and [CursorProbe]::IsWindowVisible($main)) { throw '숨김 상태 유지 실패' }
+    if ($mode -eq '최소화' -and ![CursorProbe]::IsIconic($main)) { throw '최소화 상태 유지 실패' }
     if (![CursorProbe]::PostMessageW($main, 0x312, 5, 0)) { throw '기록 시작 명령 실패' }
     Wait-Condition { [CursorProbe]::Hotspot() -ge 16 } '원형 커서 적용 실패'
     if ($mode -eq '숨김') {

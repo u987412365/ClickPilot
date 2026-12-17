@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private HwndSource? source;
     private Hotkeys? keys;
     private RecorderWindow? recorder;
+    private PointEditorWindow? pointEditor;
     private readonly CancellationTokenSource lifetime = new();
     private bool checking;
     private bool closing;
@@ -48,11 +49,25 @@ public partial class MainWindow : Window
         };
         model.VisibilityRequested += SetVisible;
         model.RecordingRequested += Record;
+        model.PreviewRequested += () =>
+        {
+            if (CoordinatePreview.Dismiss()) return;
+            if (pointEditor is { IsVisible: true, IsEnabled: true }) pointEditor.ShowPreview();
+            else if (model.CanConfigure) ShowPreview();
+        };
         model.EditorRequested += () =>
         {
             model.SetEditing(true);
-            try { new PointEditorWindow(new PointEditor(model, new MouseInput())) { Owner = this }.ShowDialog(); }
-            finally { model.SetEditing(false); }
+            try
+            {
+                pointEditor = new PointEditorWindow(new PointEditor(model, new MouseInput())) { Owner = this };
+                pointEditor.ShowDialog();
+            }
+            finally
+            {
+                pointEditor = null;
+                model.SetEditing(false);
+            }
         };
         Loaded += OnLoaded;
 
@@ -173,7 +188,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void PreviewAll(object sender, RoutedEventArgs e)
+    private void PreviewAll(object sender, RoutedEventArgs e) => ShowPreview();
+
+    private async void ShowPreview()
     {
         if (!model.CanConfigure || closing) return;
         model.SetEditing(true);
@@ -209,6 +226,7 @@ public partial class MainWindow : Window
         if (message == WM_HOTKEY && !closing)
         {
             handled = true;
+            if ((Hotkey)(int)wParam == Hotkey.Emergency) CoordinatePreview.Dismiss();
             model.Handle((Hotkey)(int)wParam, IsVisible && WindowState != WindowState.Minimized);
         }
         return 0;

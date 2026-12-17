@@ -27,6 +27,12 @@ dotnet --info
 | 전역 키와 입력 | [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에서 등록 결과와 실행 가능 여부를 관리합니다. [HotkeyRegistry.cs](src/ClickPilot/Interop/HotkeyRegistry.cs)와 [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)가 Win32를 호출합니다. 창에서 WM_HOTKEY를 수신하고 닫기 전에 실행 종료와 저장을 기다립니다. |
 | 위치와 옵션 | [WindowPlacement.cs](src/ClickPilot/Interop/WindowPlacement.cs)가 화면 밖 창 위치를 보정합니다. 기존 형식 버전 1에 일반 단축키, 시작 대기(기본 3초), 프리셋별 커서 고정을 추가했습니다. 실행 상태는 저장하지 않습니다. |
 
+## v1.0.0 구현
+
+- 메인 제목에는 실행 버전만 표시합니다. [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에 전체 미리보기 키를 추가하고 설정에서 변경·저장할 수 있도록 했습니다. 이전 설정에서 F7을 사용 중이면 기존 단축키와 겹치지 않는 키를 배정합니다.
+- 미리보기 키를 다시 누르거나 긴급 정지를 요청하면 미리보기가 닫힙니다. 숨김·최소화 상태에서는 별도 창으로 표시합니다. 실행·일시정지·기록 중에는 열리지 않습니다.
+- Debian 13, SDK 10.0.405에서 Debug·Release 교차 빌드 경고·오류 0건, 테스트 64건 통과와 단일 파일 게시를 확인했습니다.
+
 ## v0.7.0 구현
 
 - 사용자 요청에 따라 기존 클릭 방식 선택과 배수 입력을 제거했습니다. [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)는 반복당 누름·해제 한 쌍을 전송합니다. 이전 파일의 method 속성은 무시하며 프리셋을 다시 쓸 때 제외합니다.

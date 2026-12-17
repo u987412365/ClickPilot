@@ -1,6 +1,6 @@
 namespace ClickPilot.Services;
 
-internal enum Hotkey { Toggle = 1, Pause, Window, Emergency, Record }
+internal enum Hotkey { Toggle = 1, Pause, Window, Emergency, Record, Preview }
 
 internal interface IHotkeyRegistry
 {
@@ -15,7 +15,7 @@ internal sealed class Hotkeys(IHotkeyRegistry registry)
     public bool CanStart { get; private set; }
     public string? Warning { get; private set; }
 
-    public void Configure(int toggle, int pause, int window, int record)
+    public void Configure(int toggle, int pause, int window, int record, int preview)
     {
         if (!Clear())
         {
@@ -29,7 +29,7 @@ internal sealed class Hotkeys(IHotkeyRegistry registry)
             else failed.Add(control ? "Ctrl+F12" : $"F{key}");
         }
         Bind(Hotkey.Emergency, 12, true);
-        if (new[] { toggle, pause, window, record }.Distinct().Count() != 4)
+        if (new[] { toggle, pause, window, record, preview }.Distinct().Count() != 5)
         {
             Warning = "단축키가 중복됩니다";
             return;
@@ -38,6 +38,7 @@ internal sealed class Hotkeys(IHotkeyRegistry registry)
         Bind(Hotkey.Pause, pause);
         Bind(Hotkey.Window, window);
         Bind(Hotkey.Record, record);
+        Bind(Hotkey.Preview, preview);
         CanStart = Has(Hotkey.Toggle) && Has(Hotkey.Emergency);
         Warning = failed.Count == 0 ? null : $"단축키 등록 실패 · {string.Join(", ", failed)}";
     }

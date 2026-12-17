@@ -6,7 +6,7 @@ namespace ClickPilot.ViewModels;
 
 public sealed partial class MainViewModel : INotifyPropertyChanged
 {
-    public string VersionLabel => $"현재 버전 v{Services.ReleaseClient.Current.ToString(3)}";
+    public string VersionLabel => $"v{Services.ReleaseClient.Current.ToString(3)}";
     public string[] Buttons { get; } = ["왼쪽 버튼", "오른쪽 버튼", "가운데 버튼"];
     public string[] Modes { get; } = ["무한", "횟수", "시간"];
     public string[] Positions { get; } = ["현재 커서", "고정 좌표", "다중 좌표"];
@@ -42,7 +42,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public string RateHint => Interval is { TotalMilliseconds: > 0 } interval
         ? $"초당 {FormatRate(ExpectedRate(interval.TotalMilliseconds))}회 반복 · 예상 평균"
         : "유효한 간격을 입력하세요.";
-    private bool DuplicateKeys => new[] { ToggleKey, RecordKey, PauseKey, WindowKey }.Distinct().Count() != 4;
+    private bool DuplicateKeys => new[] { ToggleKey, RecordKey, PauseKey, WindowKey, PreviewKey }.Distinct().Count() != 5;
     internal bool HasInvalidInput => ValidationError is not null || DuplicateKeys;
     private string? ValidationError => Interval switch
     {
@@ -99,6 +99,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         ToggleKey = settings.ToggleKey;
         PauseKey = settings.PauseKey;
         WindowKey = settings.WindowKey;
+        PreviewKey = settings.ResolvePreviewKey();
 
         Pinned = settings.Pinned;
         HideOnStart = settings.HideOnStart;
@@ -133,6 +134,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         ToggleKey = DuplicateKeys ? previous.ToggleKey : ToggleKey,
         PauseKey = DuplicateKeys ? previous.PauseKey : PauseKey,
         WindowKey = DuplicateKeys ? previous.WindowKey : WindowKey,
+        PreviewKey = DuplicateKeys ? previous.PreviewKey : PreviewKey,
         Pinned = Pinned,
         HideOnStart = HideOnStart,
         ShowOnStop = ShowOnStop

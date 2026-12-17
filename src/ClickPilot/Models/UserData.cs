@@ -10,6 +10,10 @@ public sealed record AppSettings
     public int RecordKey { get; init; } = 4;
     public int PauseKey { get; init; } = 5;
     public int WindowKey { get; init; } = 6;
+    // 이전 파일에는 미리보기 키가 없다. 기존 키를 유지하고 비어 있는 키를 배정한다.
+    public int? PreviewKey { get; init; }
+    internal int ResolvePreviewKey() => PreviewKey ?? new[] { 7, 8, 9, 10, 11, 6, 5, 4, 3, 2, 1 }
+        .First(key => key != ToggleKey && key != PauseKey && key != WindowKey && key != RecordKey);
     private static bool ValidKey(int key) => key is >= 1 and <= 11;
     public bool CheckUpdates { get; init; } = true;
     public bool Pinned { get; init; }
@@ -20,6 +24,7 @@ public sealed record AppSettings
 
     public bool IsValid() => Version == 1 && ClickPreset.ValidId(LastPresetId) &&
         CountdownSeconds is >= 0 and <= 60 && ValidKey(RecordKey) && ValidKey(ToggleKey) && ValidKey(PauseKey) && ValidKey(WindowKey) &&
+        (PreviewKey is null || ValidKey(PreviewKey.Value)) &&
         (MainWindow is null || (Math.Abs(MainWindow.Left) < 1_000_000 && Math.Abs(MainWindow.Top) < 1_000_000 &&
         MainWindow.Width > 0 && MainWindow.Height > 0));
 }

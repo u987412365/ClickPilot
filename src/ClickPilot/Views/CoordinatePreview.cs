@@ -11,16 +11,28 @@ namespace ClickPilot.Views;
 
 internal static class CoordinatePreview
 {
+    private static TaskCompletionSource? active;
+
+    public static bool Dismiss()
+    {
+        if (active == null) return false;
+        active.TrySetResult();
+        return true;
+    }
+
     public static async Task ShowAsync(Window owner, ClickPoint[] points)
     {
+        if (active != null) return;
+        bool background = !owner.IsVisible || owner.WindowState == WindowState.Minimized;
         if (points.Length == 0)
         {
+            if (background) return;
             MessageBox.Show(owner, "좌표를 기록하거나 목록 편집에서 추가하세요.", "전체 미리보기");
             return;
         }
 
         var windows = new List<Window>();
-        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var done = active = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var main = owner.Owner ?? owner;
         string? warning = null;
         try
@@ -33,7 +45,7 @@ internal static class CoordinatePreview
                 var canvas = new Canvas { Width = screen.Right - screen.Left, Height = screen.Bottom - screen.Top };
                 var window = new Window
                 {
-                    Title = "전체 좌표 미리보기", Owner = owner, WindowStyle = WindowStyle.None,
+                    Title = "전체 좌표 미리보기", Owner = background ? null : owner, WindowStyle = WindowStyle.None,
                     ResizeMode = ResizeMode.NoResize, AllowsTransparency = true, Topmost = true,
                     ShowInTaskbar = false, Opacity = 0, Width = 100, Height = 100,
                     Background = new SolidColorBrush(Color.FromArgb(45, 5, 10, 21)),
@@ -64,9 +76,10 @@ internal static class CoordinatePreview
             foreach (var window in windows) if (window.IsVisible) window.Close();
             main.Opacity = owner.Opacity = 1;
             owner.IsEnabled = true;
-            if (owner.IsVisible) owner.Activate();
+            active = null;
+            if (!background && owner.IsVisible) owner.Activate();
         }
-        if (warning != null && owner.IsVisible) MessageBox.Show(owner, warning, "전체 미리보기");
+        if (warning != null && !background && owner.IsVisible) MessageBox.Show(owner, warning, "전체 미리보기");
     }
 
     private static void Draw(Canvas canvas, PreviewMarker[] markers, int diameter)
