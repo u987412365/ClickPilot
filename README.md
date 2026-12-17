@@ -1,10 +1,14 @@
-# ClickPilot
+# <img src="docs/images/clickpilot.png" alt="ClickPilot 앱 아이콘" width="40" height="40" align="center"> ClickPilot
 
 Windows에서 마우스 클릭을 반복하는 한국어 데스크톱 앱입니다. 한 곳을 일정한 간격으로 클릭하거나 여러 위치를 기록하고 **① ② ③ 순서를 화면에서 확인**한 뒤 실행할 수 있습니다.
 
 **[ClickPilot.exe 다운로드](https://github.com/u987412365/ClickPilot/releases/latest/download/ClickPilot.exe)** · [릴리스 및 SHA-256](https://github.com/u987412365/ClickPilot/releases/latest) · [변경 내역](CHANGELOG.md)
 
 Windows 10·11 x64에서 실행됩니다. 설치 과정 없이 `ClickPilot.exe` 하나를 쓰기 가능한 폴더에 저장하고 실행하세요. .NET 런타임이 포함되어 있습니다. 업데이트를 제외한 모든 기능은 오프라인에서 사용할 수 있습니다.
+
+<p align="center">
+  <img src="docs/images/main.png" alt="ClickPilot v1.0.0 메인 화면에서 마우스 버튼, 전체 미리보기, 클릭 간격, 반복 횟수와 클릭 위치를 설정하는 모습" width="420">
+</p>
 
 > [!WARNING]
 > 자동 클릭과 좌표 기록 중에는 대상 프로그램이 실제 클릭을 받습니다. 처음에는 빈 테스트 창에서 짧은 횟수로 시험하세요. **Ctrl + F12**를 누르면 긴급 정지하고 메인 창이 다시 나타납니다.
