@@ -1,6 +1,6 @@
 # ClickPilot 개발 인수인계
 
-**배포 버전은 [v0.3.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.3.0)입니다.** 자동 클릭 엔진과 전역 단축키, F4 좌표 기록 및 목록 편집을 포함합니다. Windows 대화형 검증이 남았습니다.
+**GitHub Latest 공개 버전은 [v0.3.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.3.0)입니다.** 자동 클릭 엔진과 전역 단축키, F4 좌표 기록 및 목록 편집을 포함합니다. Windows 대화형 검증이 남았습니다.
 
 ## 새 세션에서 시작하기
 
@@ -26,6 +26,13 @@ dotnet --info
 | 실행과 표시 | [ClickEngine.cs](src/ClickPilot/Services/ClickEngine.cs)가 Stopwatch와 취소 가능한 대기로 묶음 단위 반복을 처리합니다. [MainViewModel.Execution.cs](src/ClickPilot/ViewModels/MainViewModel.Execution.cs)가 시작 검증, 진행 표시, 숨김·복원, 정지를 담당합니다. |
 | 전역 키와 입력 | [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에서 등록 결과와 실행 가능 여부를 관리합니다. [HotkeyRegistry.cs](src/ClickPilot/Interop/HotkeyRegistry.cs)와 [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)가 Win32를 호출합니다. 창에서 WM_HOTKEY를 수신하고 닫기 전에 실행 종료와 저장을 기다립니다. |
 | 위치와 옵션 | [WindowPlacement.cs](src/ClickPilot/Interop/WindowPlacement.cs)가 화면 밖 창 위치를 보정합니다. 기존 형식 버전 1에 일반 단축키, 시작 대기(기본 3초), 프리셋별 커서 고정을 추가했습니다. 실행 상태는 저장하지 않습니다. |
+
+## v0.3.0 배포 확인
+
+- [GitHub Latest](https://github.com/u987412365/ClickPilot/releases/latest)에서 초안·시험판이 아닌 v0.3.0 공개 상태를 확인했습니다. 태그는 [583c59b](https://github.com/u987412365/ClickPilot/commit/583c59b084081c65d1e40d6a58db7d757e79d565)를 가리킵니다.
+- [Windows 2025 러너](https://github.com/u987412365/ClickPilot/actions/runs/50010693025)에서 해당 소스의 Debug·Release 빌드 경고·오류 0건, 테스트 32건 통과, 제품 버전과 단일 파일을 확인했습니다. 해당 릴리스용 워크플로는 별도 브랜치 `release/windows-v0.3.0`에 있습니다.
+- 공개 자산은 Windows 러너에서 생성한 `ClickPilot.exe` 1개(140,289,042바이트)입니다. 빌드 로그, GitHub 자산과 Latest 링크에서 다시 받은 파일의 SHA-256이 모두 `7aced0c5e41029fbe7aee55bd13bf7982a1e09e3de8c77db41104b3d6abed706`로 일치했습니다.
+- Linux 교차 게시 파일은 별도 검증용입니다. 배포본은 [공개 다운로드 링크](https://github.com/u987412365/ClickPilot/releases/download/v0.3.0/ClickPilot.exe)에서 받습니다.
 
 ## v0.3.0 좌표 기능과 검증
 
@@ -57,7 +64,7 @@ dotnet publish src/ClickPilot -c Release -r win-x64 -p:EnableWindowsTargeting=tr
 
 ## 다음 작업
 
-1. **Windows 전용 동작은 모두 미확인입니다.** Linux에는 WPF와 대화형 Windows 세션이 없습니다. Windows 10·11 x64에서 [README.md](README.md)의 빌드와 테스트를 다시 실행하고 격리한 LOCALAPPDATA와 전용 테스트 창을 사용하세요. 다른 앱에서 F3 또는 Ctrl+F12를 먼저 등록해 시작 차단을 확인하고, F6 충돌 시 자동 숨김 방지와 종료 후 키 재등록도 확인합니다.
+1. **Windows 대화형 동작은 미확인입니다.** GitHub Windows 러너에서는 빌드와 자동 테스트만 실행했습니다. Windows 10·11 x64에서 [README.md](README.md)의 빌드와 테스트를 다시 실행하고 격리한 LOCALAPPDATA와 전용 테스트 창을 사용하세요. 다른 앱에서 F3 또는 Ctrl+F12를 먼저 등록해 시작 차단을 확인하고, F6 충돌 시 자동 숨김 방지와 종료 후 키 재등록도 확인합니다.
 2. 실제 단일·더블·트리플 입력 수, 버튼 종류, 백그라운드 단축키, 긴 간격·시작 대기 중 긴급 정지, 일시정지 중 입력 0건, 커서와 버튼 해제, 숨김·복원, 설정 변경 직후 종료·재실행을 확인합니다. 특히 Ctrl+F12는 Windows 디버거 예약 키와 충돌할 수 있습니다. 단일 EXE의 .NET 미설치 PC 실행, 혼합 DPI에서의 화면 배치도 미확인입니다.
 3. 실제 Windows에서 F4 기록 창을 이동한 뒤 닫고 다른 모니터에서 다시 열어 작업 영역 중앙 배치, 커서 유지, 자체 창 조작 제외, 종료 후 감시 해제를 확인합니다. 음수 원점과 100·125·150·200% 혼합 DPI, 화면 밖 좌표 차단과 편집·미리보기도 확인합니다.
 4. 다음 개발 단계는 프리셋 관리·환경설정 확장 → 업데이트 검증·복구 → v1.0.0 정식 배포입니다.
