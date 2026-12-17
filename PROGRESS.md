@@ -1,6 +1,6 @@
 # ClickPilot 개발 인수인계
 
-**GitHub Latest 공개 버전은 [v0.3.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.3.0)입니다.** 자동 클릭 엔진과 전역 단축키, F4 좌표 기록 및 목록 편집을 포함합니다. Windows 대화형 검증이 남았습니다.
+**GitHub Latest 공개 버전은 [v0.4.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.4.0)입니다.** 커서 옆 기록 표시, 프리셋 관리, 자동 업데이트와 화면 개선을 포함합니다. v0.3.0 사용자는 이번에 직접 EXE를 교체해야 합니다.
 
 ## 새 세션에서 시작하기
 
@@ -33,6 +33,12 @@ dotnet --info
 - [MainViewModel.Presets.cs](src/ClickPilot/ViewModels/MainViewModel.Presets.cs)는 복제·정렬·삭제와 선택을 담당합니다. 전환 전 저장에 실패하면 기존 선택을 유지합니다.
 - [ReleaseClient.cs](src/ClickPilot/Services/ReleaseClient.cs)는 지정 저장소의 정식 릴리스, 다운로드 주소, 크기와 GitHub SHA-256을 검증합니다. [UpdateInstaller.cs](src/ClickPilot/Services/UpdateInstaller.cs)는 기존 프로세스 종료와 새 앱 준비 신호를 확인하고 실패 시 원본 복구를 시도합니다. 별도 서명 검증은 없으며 GitHub 계정과 HTTPS를 신뢰합니다.
 - [Verify-Update.ps1](tests/Verify-Update.ps1)은 Windows 러너에서 배포 EXE를 격리한 뒤 동일 버전으로 교체를 시험합니다. 실제 후속 버전으로의 업데이트, 취소 및 장애 복구는 별도 Windows 대화형 검증이 필요합니다.
+
+## v0.4.0 배포 확인
+
+- 태그와 [릴리스 워크플로](https://github.com/u987412365/ClickPilot/actions/runs/50047062807)가 모두 `main`의 [1d4801b](https://github.com/u987412365/ClickPilot/commit/1d4801b0460852cd83d43cadb02b755c71c570bd)를 가리킵니다. 정식 Latest 공개를 확인했습니다.
+- Linux 교차 빌드와 Windows 러너에서 각각 Debug·Release 경고·오류 0건, 테스트 53건 통과를 확인했습니다. Windows의 한글과 공백이 포함된 임시 경로에서 단일 EXE 기동, 동일 버전 교체, 재시작, 설정 유지와 임시 파일 정리도 성공했습니다.
+- 배포 자산은 [ClickPilot.exe](https://github.com/u987412365/ClickPilot/releases/download/v0.4.0/ClickPilot.exe) 1개(140,330,002바이트)입니다. 워크플로, GitHub 자산, Latest에서 다시 받은 `artifacts/github-v0.4.0/ClickPilot.exe`의 SHA-256은 모두 `b8c13ebeb03e635cd72dd80563e0d011d5c930a4a7dc155f4b51c66a3ef332c6`입니다. Linux 교차 게시본은 검증용입니다.
 
 ## 이후 릴리스 운영
 
