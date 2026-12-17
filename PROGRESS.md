@@ -1,6 +1,6 @@
 # ClickPilot 개발 인수인계
 
-**GitHub Latest 공개 버전은 [v0.5.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.5.0)입니다.** 이동 가능한 설정 창과 원형 기록 커서를 추가했습니다. v0.4.0에서는 앱 설정에서 업데이트를 확인할 수 있습니다.
+**GitHub Latest 공개 버전은 [v0.6.0](https://github.com/u987412365/ClickPilot/releases/tag/v0.6.0)입니다.** 설정·프리셋·좌표 편집과 메인 화면을 개선하고 기록 종료 시 메인 창을 복원합니다.
 
 ## 새 세션에서 시작하기
 
@@ -32,6 +32,13 @@ dotnet --info
 - [MainWindow.xaml.cs](src/ClickPilot/Views/MainWindow.xaml.cs)에서 기록 창이 닫히면 창을 복원하고 활성화를 요청합니다. 앱 종료 중에는 복원하지 않습니다.
 - [SettingsWindow.xaml](src/ClickPilot/Views/SettingsWindow.xaml)의 두 열 단축키와 버전 상태, [PresetWindow.xaml](src/ClickPilot/Views/PresetWindow.xaml)의 선택 목록, [PointEditorWindow.xaml](src/ClickPilot/Views/PointEditorWindow.xaml)의 좌표 열을 추가했습니다. 창 테두리와 목록 스타일은 Theme.xaml에서 공유합니다.
 - [Verify-Recording.ps1](tests/Verify-Recording.ps1)에서 창 크기와 보조 창 열기·닫기, 숨김 및 최소화 상태에서 기록 종료 후 창 복원을 검사합니다.
+
+### v0.6.0 배포 확인
+
+- [릴리스 실행](https://github.com/u987412365/ClickPilot/actions/runs/50054016103)과 태그는 [08dcfed](https://github.com/u987412365/ClickPilot/commit/08dcfedf369bea896f4d91c09e9c355e687f6bf6)를 가리킵니다. Debian 13 교차 빌드와 Windows Debug·Release 빌드 각각 경고·오류 0건, 테스트 56건 통과를 확인했습니다.
+- Windows에서 설정 창의 상대 크기, 설정·프리셋 관리·새 프리셋·좌표 편집 창 열기와 닫기, 숨김 상태에서 종료 버튼 및 최소화 상태에서 기록 단축키 메시지에 의한 메인 창·커서 복원, 동일 버전 교체와 재시작 및 설정 유지가 통과했습니다.
+- 정식 Latest의 [ClickPilot.exe](https://github.com/u987412365/ClickPilot/releases/download/v0.6.0/ClickPilot.exe) 한 개(140,342,290바이트)를 확인했습니다. 워크플로와 GitHub 및 다시 받은 `artifacts/github-v0.6.0/ClickPilot.exe`의 SHA-256은 모두 `3df178275ad0184d4348ccab9311c3b1ac46554a30894ca7ae941ba5335b2db4`입니다.
+- 대화형 Windows 환경에서 배율별 + 기호 정렬, 실제 키 입력, 다른 앱에서의 전경 전환, v0.5.0에서 직접 업데이트는 미확인입니다. 다음 후보는 클릭 없이 전체 좌표를 번호순으로 표시하는 미리보기입니다.
 
 ## v0.5.0 구현
 
