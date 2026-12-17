@@ -69,6 +69,13 @@ dotnet publish src/ClickPilot -c Release -o artifacts/publish
 
 VS Code에서는 C# 확장을 설치하고 루트 폴더를 연 뒤 F5로 실행합니다. 게시 후에는 `artifacts/publish/ClickPilot.exe` 하나만 복사합니다. WPF 런타임을 포함하며 처음 실행할 때 일부 구성 요소가 임시 경로에 풀릴 수 있습니다.
 
+## GitHub Actions로 배포하기
+
+[ClickPilot Windows 릴리스](https://github.com/u987412365/ClickPilot/actions/workflows/release.yml)에서 **Run workflow**를 선택하고 브랜치를 `main`으로 지정합니다. 일반 푸시나 태그 생성만으로는 배포되지 않습니다.
+
+- **검증만 실행**하려면 공개 옵션을 해제한 기본값으로 실행합니다. Windows 빌드와 테스트 후 단일 EXE를 임시 릴리스 초안에 업로드합니다. 파일 크기와 SHA-256을 대조한 뒤 임시 초안을 삭제합니다.
+- **새 버전을 공개**하려면 먼저 `ClickPilot.csproj`의 버전과 `app.manifest`의 버전을 각각 `X.Y.Z`와 `X.Y.Z.0`으로 맞추고 변경 내역을 포함해 `main`에 반영합니다. 공개 옵션을 체크하고 한국어 변경 사항을 입력합니다. 현재 Latest보다 높은 버전이어야 하며 같은 이름의 태그나 릴리스가 없어야 합니다. 검증이 끝나면 워크플로가 실행한 커밋에 태그를 만들고 Latest로 공개합니다.
+
 ## 소스 구성
 
 `src/ClickPilot` 아래에 간격 계산 모델(Models), 화면 상태와 명령(ViewModels), 메인 창(Views), 클릭 엔진·단축키 관리·설정 저장(Services), Windows 입력·단축키 등록·모니터 작업 영역 처리(Interop), 공통 스타일(Resources), 내장 아이콘(Assets)이 있습니다. `References`의 원본 이미지는 디자인 참고용입니다.

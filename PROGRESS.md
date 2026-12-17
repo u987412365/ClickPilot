@@ -27,10 +27,21 @@ dotnet --info
 | 전역 키와 입력 | [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에서 등록 결과와 실행 가능 여부를 관리합니다. [HotkeyRegistry.cs](src/ClickPilot/Interop/HotkeyRegistry.cs)와 [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)가 Win32를 호출합니다. 창에서 WM_HOTKEY를 수신하고 닫기 전에 실행 종료와 저장을 기다립니다. |
 | 위치와 옵션 | [WindowPlacement.cs](src/ClickPilot/Interop/WindowPlacement.cs)가 화면 밖 창 위치를 보정합니다. 기존 형식 버전 1에 일반 단축키, 시작 대기(기본 3초), 프리셋별 커서 고정을 추가했습니다. 실행 상태는 저장하지 않습니다. |
 
+## 이후 릴리스 운영
+
+- [릴리스 워크플로](.github/workflows/release.yml)는 `main`에서 수동으로 실행합니다. [README.md](README.md)의 배포 절차를 따릅니다. 기본 검증 명령은 `gh workflow run release.yml --ref main -f publish=false`입니다.
+- 빌드 작업은 읽기 전용입니다. 릴리스 작업에서만 기본 GitHub 토큰에 `contents: write` 권한을 부여합니다. 별도 PAT나 배포 브랜치는 필요하지 않습니다.
+- 공개 요청이 있을 때만 `publish=true`와 한국어 `notes`를 지정합니다. 공개 중 실패하면 같은 버전의 초안이 남을 수 있습니다. 재시도 전 실행 로그와 해당 초안의 대상 커밋·자산을 확인하세요.
+
+### 워크플로 검증 결과
+
+- [main 검증 실행](https://github.com/u987412365/ClickPilot/actions/runs/50041389433)에서 Windows Debug·Release 빌드 경고·오류 0건, 테스트 32건 통과를 확인했습니다. 임시 초안에 `ClickPilot.exe` 한 개(140,284,946바이트)를 업로드해 SHA-256 일치를 확인하고 초안을 삭제했습니다. 검증용 파일은 기존 공개 자산과 별개입니다.
+- 공개 모드의 버전 검사, 중복 방지, 해시 불일치 및 대상 커밋 변경 처리는 로컬 모의 응답으로 검증했습니다. 새 워크플로에서 실제 Latest 전환은 아직 실행하지 않았습니다. 기존 v0.3.0을 유지하고 일회성 원격 브랜치 `release/windows-v0.3.0`을 삭제했습니다.
+
 ## v0.3.0 배포 확인
 
 - [GitHub Latest](https://github.com/u987412365/ClickPilot/releases/latest)에서 초안·시험판이 아닌 v0.3.0 공개 상태를 확인했습니다. 태그는 [583c59b](https://github.com/u987412365/ClickPilot/commit/583c59b084081c65d1e40d6a58db7d757e79d565)를 가리킵니다.
-- [Windows 2025 러너](https://github.com/u987412365/ClickPilot/actions/runs/50010693025)에서 해당 소스의 Debug·Release 빌드 경고·오류 0건, 테스트 32건 통과, 제품 버전과 단일 파일을 확인했습니다. 해당 릴리스용 워크플로는 별도 브랜치 `release/windows-v0.3.0`에 있습니다.
+- [Windows 2025 러너](https://github.com/u987412365/ClickPilot/actions/runs/50010693025)에서 해당 소스의 Debug·Release 빌드 경고·오류 0건, 테스트 32건 통과, 제품 버전과 단일 파일을 확인했습니다. 이 릴리스에서는 일회성 배포 브랜치를 사용했습니다.
 - 공개 자산은 Windows 러너에서 생성한 `ClickPilot.exe` 1개(140,289,042바이트)입니다. 빌드 로그, GitHub 자산과 Latest 링크에서 다시 받은 파일의 SHA-256이 모두 `7aced0c5e41029fbe7aee55bd13bf7982a1e09e3de8c77db41104b3d6abed706`로 일치했습니다.
 - Linux 교차 게시 파일은 별도 검증용입니다. 배포본은 [공개 다운로드 링크](https://github.com/u987412365/ClickPilot/releases/download/v0.3.0/ClickPilot.exe)에서 받습니다.
 
