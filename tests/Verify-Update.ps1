@@ -44,7 +44,7 @@ try {
 finally {
     $signal.Dispose()
     $env:LOCALAPPDATA = $originalProfile
-    Get-TestInstance | Stop-Process -Force
+    Get-TestInstance | ForEach-Object { if (!$_.HasExited) { $_.Kill(); $_.WaitForExit() } }
     if ($helper -and !$helper.HasExited) { $helper.Kill(); $helper.WaitForExit() }
     if (Test-Path $root) { Remove-Item -LiteralPath $root -Recurse -Force }
 }

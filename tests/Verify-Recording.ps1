@@ -108,6 +108,7 @@ foreach ($dialog in @(
 }
 Wait-Condition { $owner.Current.IsEnabled } '메인 창 복원 실패'
 Test-Preview $owner 'PreviewAll'
+Wait-Condition { (Find-Control $owner 'PreviewAll').Current.IsEnabled } '미리보기 종료 후 대기 상태 복원 실패'
 $before = [CursorProbe]::Hotspot()
 foreach ($mode in @('숨김', '최소화')) {
     if ($mode -eq '숨김') {
