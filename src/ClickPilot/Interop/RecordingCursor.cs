@@ -18,6 +18,27 @@ internal sealed class RecordingCursor : IDisposable
         this.worker = worker;
     }
 
+    // 시스템 화살표가 빨간 원으로 교체되기 전에 기록 창 전용 사본을 만든다.
+    private static readonly Lazy<System.Windows.Input.Cursor> arrow = new(() =>
+    {
+        var shared = LoadCursorW(0, 32512); // IDC_ARROW
+        var copy = shared == 0 ? 0 : CopyIcon(shared);
+        if (copy == 0) throw new InvalidOperationException("기록 창의 화살표 커서를 복사하지 못했습니다.");
+        return System.Windows.Interop.CursorInteropHelper.Create(new ArrowHandle(copy));
+    });
+
+    internal static System.Windows.Input.Cursor WindowArrow => arrow.Value;
+
+    private sealed class ArrowHandle : Microsoft.Win32.SafeHandles.SafeHandleZeroOrMinusOneIsInvalid
+    {
+        internal ArrowHandle(nint handle) : base(true) => SetHandle(handle);
+        protected override bool ReleaseHandle() => DestroyIcon(handle);
+    }
+
+    [DllImport("user32.dll")] private static extern nint LoadCursorW(nint instance, nint name);
+    [DllImport("user32.dll")] private static extern nint CopyIcon(nint icon);
+    [DllImport("user32.dll")] private static extern bool DestroyIcon(nint icon);
+
     internal static RecordingCursor Start()
     {
         var id = Guid.NewGuid();

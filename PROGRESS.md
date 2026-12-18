@@ -1,5 +1,7 @@
 # ClickPilot 개발 인수인계
 
+v1.1.1에서 기록 창 전용 화살표를 추가했습니다. 실제 Windows에서 창 경계와 버튼 위의 커서 전환은 미확인입니다.
+
 **GitHub Latest [v1.1.0](https://github.com/u987412365/ClickPilot/releases/tag/v1.1.0)** 에서 기록 중 외부 클릭 차단과 자동 클릭 시 항상 위 표시 우선 적용을 추가했습니다.
 
 ## 새 세션에서 시작하기

@@ -30,6 +30,8 @@ public partial class RecorderWindow : Window
 
     internal void Begin()
     {
+        Cursor = RecordingCursor.WindowArrow;
+        ForceCursor = true;
         Show();
         CoordinateRecorder.Center(new WindowInteropHelper(this).Handle, area);
         UpdatePosition();
