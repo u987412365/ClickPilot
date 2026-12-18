@@ -1,6 +1,6 @@
 # ClickPilot 개발 인수인계
 
-**첫 정식 버전 [v1.0.0](https://github.com/u987412365/ClickPilot/releases/tag/v1.0.0)을 GitHub Latest로 공개했습니다.** 메인 창에 버전만 표시하며 전체 미리보기 기본 키는 F7입니다.
+**GitHub Latest [v1.1.0](https://github.com/u987412365/ClickPilot/releases/tag/v1.1.0)** 에서 기록 중 외부 클릭 차단과 자동 클릭 시 항상 위 표시 우선 적용을 추가했습니다.
 
 ## 새 세션에서 시작하기
 
@@ -32,6 +32,11 @@ dotnet --info
 - [RecordingButtons.cs](src/ClickPilot/Services/RecordingButtons.cs)에서 물리 버튼별로 누른 위치에 따라 해제까지 차단 여부를 유지합니다. [CoordinateRecorder.cs](src/ClickPilot/Interop/CoordinateRecorder.cs)는 외부 누름에서 한 번 기록하고 눌림과 해제를 차단합니다. 앱 내부 조작, 이동, 휠과 주입된 입력은 통과합니다.
 - [MainViewModel.Execution.cs](src/ClickPilot/ViewModels/MainViewModel.Execution.cs)에서 핀을 시작 시 숨기기보다 우선합니다. 수동 숨김과 종료 옵션은 유지합니다.
 - Windows 대화형 세션에서 실제 외부 앱의 입력 차단, 드래그와 휠, 항상 위 창의 가림 여부를 확인해야 합니다. 권한이 더 높은 창과 보안 데스크톱에서의 차단은 보장하지 않습니다.
+
+### v1.1.0 검증 및 배포
+
+- Debian 13 / .NET SDK 10.0.405 교차 빌드와 [Windows 검증](https://github.com/u987412365/ClickPilot/actions/runs/50252417717)에서 Debug·Release 경고와 오류 0건, 테스트 69건 통과. 버튼별 입력 차단과 핀 우선순위는 모의 테스트로 확인했습니다. 첫 실행에서 임시 파일 잠금 오류가 발생하여 미리보기 대기 상태와 프로세스 종료를 기다리도록 검증 코드를 수정했습니다. 재실행에서 기록 후 복원, 단일 EXE 실행·교체·재시작과 설정 유지가 통과했습니다.
+- 태그는 2bdc2ca를 가리킵니다. [ClickPilot.exe](https://github.com/u987412365/ClickPilot/releases/download/v1.1.0/ClickPilot.exe) 단일 자산 140,358,674바이트. 공개 직후 Latest 캐시에 이전 버전이 남아 쿼리를 추가해 다시 받은 `artifacts/github-v1.1.0/ClickPilot.exe`와 워크플로 및 GitHub SHA-256이 `98c980840f27d6b1233211f3d8b93997fade16efe9b97da9cd1bb03d503b61e6`로 일치했습니다.
 
 ## v1.0.0 구현
 
