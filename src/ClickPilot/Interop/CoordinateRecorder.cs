@@ -1,3 +1,4 @@
+using ClickPilot.Services;
 using System.Runtime.InteropServices;
 using ClickPilot.Models;
 
@@ -88,16 +89,24 @@ internal sealed class CoordinateRecorder(Action<ClickPoint> append) : IDisposabl
         active = true;
     }
 
+    private readonly RecordingButtons buttons = new();
+
     private nint OnMouse(int code, nint message, nint data)
     {
-        int button = (int)message switch { 0x201 => 0, 0x204 => 1, 0x207 => 2, _ => -1 };
+        int msg = (int)message;
+        int button = RecordingButtons.Button(msg);
         if (active && code == 0 && button >= 0)
         {
             var input = Marshal.PtrToStructure<MouseEvent>(data);
             var point = input.Location;
-            if ((input.Flags & 1) == 0 && GetWindowThreadProcessId(WindowFromPoint(point), out var pid) != 0 &&
-                pid != Environment.ProcessId)
-                append(new ClickPoint(point.X, point.Y, button));
+            bool down = RecordingButtons.IsDown(msg);
+            bool own = down && GetWindowThreadProcessId(WindowFromPoint(point), out var pid) != 0 &&
+                pid == Environment.ProcessId;
+            if (buttons.Suppress(msg, own, (input.Flags & 1) != 0))
+            {
+                if (down) append(new ClickPoint(point.X, point.Y, button));
+                return 1;
+            }
         }
         return CallNextHookEx(0, code, message, data);
     }

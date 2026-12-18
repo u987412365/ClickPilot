@@ -161,6 +161,19 @@ public sealed class ExecutionTests
     }
 
     [Fact]
+    public async Task PinnedWindowOverridesAutomaticHiding()
+    {
+        var model = new MainViewModel { Pinned = true, HideOnStart = true, ShowOnStop = false };
+        model.Attach(new Hotkeys(new Registry()), new Mouse());
+        var requests = new List<bool>();
+        model.VisibilityRequested += requests.Add;
+        model.Handle(Hotkey.Toggle, false);
+        model.Handle(Hotkey.Pause, true);
+        await model.StopAsync();
+        Assert.Equal(new[] { true }, requests);
+    }
+
+    [Fact]
     public async Task WindowConflictPreventsAutomaticHiding()
     {
         var model = new MainViewModel();

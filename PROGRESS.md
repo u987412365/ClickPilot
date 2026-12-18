@@ -27,6 +27,12 @@ dotnet --info
 | 전역 키와 입력 | [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에서 등록 결과와 실행 가능 여부를 관리합니다. [HotkeyRegistry.cs](src/ClickPilot/Interop/HotkeyRegistry.cs)와 [MouseInput.cs](src/ClickPilot/Interop/MouseInput.cs)가 Win32를 호출합니다. 창에서 WM_HOTKEY를 수신하고 닫기 전에 실행 종료와 저장을 기다립니다. |
 | 위치와 옵션 | [WindowPlacement.cs](src/ClickPilot/Interop/WindowPlacement.cs)가 화면 밖 창 위치를 보정합니다. 기존 형식 버전 1에 일반 단축키, 시작 대기(기본 3초), 프리셋별 커서 고정을 추가했습니다. 실행 상태는 저장하지 않습니다. |
 
+## v1.1.0 구현
+
+- [RecordingButtons.cs](src/ClickPilot/Services/RecordingButtons.cs)에서 물리 버튼별로 누른 위치에 따라 해제까지 차단 여부를 유지합니다. [CoordinateRecorder.cs](src/ClickPilot/Interop/CoordinateRecorder.cs)는 외부 누름에서 한 번 기록하고 눌림과 해제를 차단합니다. 앱 내부 조작, 이동, 휠과 주입된 입력은 통과합니다.
+- [MainViewModel.Execution.cs](src/ClickPilot/ViewModels/MainViewModel.Execution.cs)에서 핀을 시작 시 숨기기보다 우선합니다. 수동 숨김과 종료 옵션은 유지합니다.
+- Windows 대화형 세션에서 실제 외부 앱의 입력 차단, 드래그와 휠, 항상 위 창의 가림 여부를 확인해야 합니다. 권한이 더 높은 창과 보안 데스크톱에서의 차단은 보장하지 않습니다.
+
 ## v1.0.0 구현
 
 - 메인 제목에는 실행 버전만 표시합니다. [Hotkeys.cs](src/ClickPilot/Services/Hotkeys.cs)에 전체 미리보기 키를 추가하고 설정에서 변경·저장할 수 있도록 했습니다. 이전 설정에서 F7을 사용 중이면 기존 단축키와 겹치지 않는 키를 배정합니다.

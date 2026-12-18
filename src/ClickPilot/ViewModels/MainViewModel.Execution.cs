@@ -128,7 +128,8 @@ public sealed partial class MainViewModel
     {
         try
         {
-            if (HideOnStart && keys!.Has(Hotkey.Window)) VisibilityRequested?.Invoke(false);
+            if (Pinned) VisibilityRequested?.Invoke(true);
+            else if (HideOnStart && keys!.Has(Hotkey.Window)) VisibilityRequested?.Invoke(false);
             ActivityChanged?.Invoke(true);
             UpdateProgress();
             await run.RunAsync();
